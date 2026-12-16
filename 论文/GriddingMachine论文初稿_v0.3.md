@@ -1,6 +1,6 @@
 # 面向地球系统模式的全球网格数据库：GriddingMachine框架更新与应用
 
-**姜皓**^1,2　**陶善飞**^1,2　**王玉杰**^1,2,*
+**姜皓**^1　**陶善飞**^1　**王玉杰**^1,2,*
 
 ^1 中国科学技术大学风云卫星遥感联合实验室，安徽 合肥 230026
 
@@ -12,13 +12,13 @@
 
 ## 摘要
 
-地球系统模式依赖区域至全球尺度的网格数据进行参数初始化及结果验证。尽管当前数据大多已采用NetCDF、HDF、GeoTIFF等标准格式，不同数据源在处理规则、单位、数据标识和网络分发方式等方面仍存在差异，研究人员往往需要针对各自模式重复整理和维护数据库，增加了模式持续更新与验证的工作量。本文在2022版GriddingMachine（v0.2）的基础上，围绕数据预处理、分发和读取进行进一步改进。在数据预处理方面，新版GriddingMachine（v0.5）提供了标准化的数据处理流程，以便数据提供方进行数据标准化及验证。在数据分发方面，我们将定期更新的数据库文件上传至Zenodo，以保证每个版本的数据库的可追溯性；同时，我们将NetCDF数据文件上传至Zenodo和ScienceDB上，降低数据的获取难度。在数据读取方面，我们进一步提供了读取多源数据集合的功能，例如一次性获取陆面模式所需的初始化参数和气象驱动，为模式运行提供更便利的输入。新版GriddingMachine实现了数据IO功能（如数据处理和读取）和数据分发（如数据库和数据文件）的分离，使得新数据的更新独立于软件版本。此外，我们还完善了Matlab、Octave、Python和R语言对新版数据的自动下载支持，并新增C和Fortran语言的自动下载支持，以更好地服务地球科学研究与应用。
+气候和地球系统模拟依赖区域至全球尺度的网格数据进行参数初始化及结果验证。尽管当前数据大多已采用NetCDF、HDF、GeoTIFF等标准格式，不同数据源在处理规则、单位、数据标识和网络分发方式等方面仍存在差异，研究人员往往需要针对各自模式重复整理和维护数据库，增加了模式持续更新与验证的工作量。本文在2022版GriddingMachine（v0.2）的基础上，围绕数据预处理、分发和读取进行进一步改进。在数据预处理方面，新版GriddingMachine（v0.5）提供了标准化的数据处理流程，以便数据提供方进行数据预处理及验证。在数据分发方面，我们将定期更新的数据库文件上传至Zenodo，以保证每个版本的数据库的可追溯性；同时，我们将NetCDF数据文件上传至Zenodo和ScienceDB上，降低数据的获取难度。在数据读取方面，我们进一步提供了读取多源数据集合的功能，例如一次性获取陆面模式所需的初始化参数和气象驱动，为模式运行提供更便利的输入。新版GriddingMachine实现了数据IO功能（如数据处理和读取）和数据分发（如数据库和数据文件）的分离，使得新数据的更新独立于软件版本。此外，我们还完善了Matlab、Octave、Python和R语言对新版数据的自动下载支持，并新增C和Fortran语言的自动下载支持，以更好地服务地球科学研究与应用。
 
 **关键词：** 地球系统模式；全球网格数据库；数据标准化；NetCDF；数据完整性；模式输入
 
 **A Global Gridded Database for Earth System Models: Advances and Applications of GriddingMachine**
 
-**Hao JIANG**^1,2, **Shanfei TAO**^1,2, **Yujie WANG**^1,2,*
+**Hao JIANG**^1, **Shanfei TAO**^1, **Yujie WANG**^1,2,*
 
 ^1 Joint Laboratory of Fengyun Remote Sensing, University of Science and Technology of China, Hefei 230026, Anhui, China
 
@@ -30,23 +30,23 @@ First author: Hao Jiang (hao.jiang@mail.ustc.edu.cn)
 
 ## Abstract
 
-Earth system models depend on gridded data at regional to global scales for parameter initialization and evaluation of simulation results. Although most datasets use standard formats such as NetCDF, HDF, and GeoTIFF, differences in processing rules, units, data identifiers, and distribution methods still require researchers to organize and maintain databases for individual models, adding to the work of continued model development and evaluation. Building on GriddingMachine v0.2 released in 2022, the updated framework (v0.5) improves data preprocessing, distribution, and reading. A standardized processing workflow enables data providers to prepare and verify their datasets. Regularly updated database catalogs are archived on Zenodo to make each catalog version traceable, while NetCDF data files are shared through Zenodo and ScienceDB to facilitate access. Reading interfaces support collections of data from multiple sources, allowing initialization parameters and meteorological forcing for a land surface model to be obtained in a single call. The updated framework separates data input and output operations, including processing and reading, from the distribution of catalogs and data files, so that new data can be added independently of software releases. Automatic downloading of the updated data has also been improved for Matlab, Octave, Python, and R, with new support for C and Fortran, to better serve Earth science research and applications.
+Climate and Earth system modeling depends on gridded data at regional to global scales to initialize their parameters and validate their simulation results. While most datasets already use standard formats such as NetCDF, HDF, and GeoTIFF, differences in their processing rules, units, data identifiers, and distribution methods still require researchers to organize and maintain databases for each model, unnecessarily impeding continued model development and evaluation. Building on GriddingMachine v0.2 released in 2022, we present the updated framework (v0.5) with improved data preprocessing, distribution, and reading. For data preparation, we introduce a standardized and visual workflow to facilitate data processing and validation. For data sharing, we move the library file to Zenodo as well as GitLab to enhance the traceability of the database; the NetCDF data files are shared through Zenodo and ScienceDB. For data reading, we further provide functions to read collections of data from multiple sources in a single call, such as initialization parameters and meteorological forcing for land surface modeling. Our updated framework separates the core data I/O features from the distribution of the database, so that new data can be shared independently of software releases. Besides, we also update the API for Matlab, Octave, Python, and R, and add new support for C and Fortran to better serve the Earth science communities.
 
 **Keywords:** Earth system models; global gridded database; data standardization; NetCDF; data integrity; model input
 
 ## 1 引言
 
-地球系统模式的参数初始化、边界条件设置、气象驱动和结果验证均依赖区域至全球尺度的网格数据。这些数据通常由不同研究团队和业务机构提供，且文件格式常常不同；此外，同种格式数据的坐标排列、空间与时间分辨率、变量含义、单位和缺失值表示也存在差异。为此，研究人员经常需要在获取数据后，进行额外的数据转换和格式处理。此类工作往往随各模式的需求分别开展，且在源数据或模式接口更新后，相应程序和输入文件还需持续维护。因此，减少同类数据的重复整理、在更新中保持数据读取的一致性、降低数据应用的门槛，是数据共享与应用中的亟需解决的问题。
+地球系统模式的参数初始化、边界条件设置、气象驱动和结果验证均依赖于区域至全球尺度的网格数据。这些数据通常由不同研究团队和业务机构提供，且文件格式常常不同；此外，同种格式数据的坐标排列、空间与时间分辨率、变量含义、单位和缺失值的表示也存在差异。为此，研究人员经常需要在获取数据后，进行额外的数据转换和格式处理。此类工作往往随各模式的需求分别开展，且在源数据或模式接口更新后，相应程序和输入文件还需持续维护。因此，减少同类数据的重复整理、在更新中保持数据读取的一致性、降低数据应用的门槛，依旧是数据共享与应用中的亟需解决的问题。
 
-如Google Earth Engine的云计算平台通过改善数据表达、发现、访问及计算，提升了大尺度地学数据的访问和分析能力[1]。在将这些数据用于本地地球系统模式时，研究人员仍需根据模式要求统一网格、变量和单位，并在源数据更新后维护处理规则、数据版本与模式输入之间的对应关系。因此，标准化的数据转换规则、清晰的数据标识和自动化的数据获取，是衔接数据共享与本地模式应用的重要基础。Wang等[2]于2022年做了初步尝试，发布了基于Julia语言的GriddingMachine数据库和软件（v0.2）。Wang等[2]首先将常用于地球系统模式的全球网格化数据整理为具有统一空间和变量约定的NetCDF文件，随后为各数据分配唯一且易于识别的数据标签，最后将数据标签与下载地址保存在GriddingMachine.jl软件包内的Artifacts.toml文件中，以便实现数据自动下载。
+如Google Earth Engine的云计算平台通过改善数据表达、发现、访问及计算，提升了大尺度地学数据的访问和分析能力[1]。然而，在将这些数据用于本地气候和地球系统模拟时，研究人员仍需根据模式要求统一网格、变量和单位，并在源数据更新后维护处理规则，以保证数据版本与模式输入之间的对应关系。因此，标准化的数据转换规则、清晰的数据标识和自动化的数据获取，是衔接数据共享与本地模式应用的重要基础。Wang等[2]于2022年做了初步尝试，发布了基于Julia语言的GriddingMachine数据库和软件（v0.2）。GriddingMachine首先将常用于地球系统模拟的全球网格化数据整理为具有统一空间和变量约定的NetCDF文件，随后为各数据分配唯一且易于识别的数据标签，最后将数据标签与下载地址保存在GriddingMachine软件包内的Artifacts.toml文件中，借用Julia的Artifacts功能实现数据自动下载。
 
-GriddingMachine项目提供了Julia的数据下载、读取以及在线请求的全功能接口，并提供了Matlab、Octave、Python和R的数据下载接口，为多源数据的统一访问奠定了基础。然而，随着数据类型和应用需求扩展，原有流程在数据维护和模式接入方面仍有改进空间。例如，v0.2版本的数据存储在加州理工学院的FTP服务器上，存在服务关停风险和数据下载带宽限制；Artifacts.toml文件只能通过GriddingMachine版本更新（即便核心代码不变）；标准已压缩的NetCDF文件仍然经外层tar.gz压缩后分发，使用前还需解压，对于大文件非常不友好。此外，获得标准网格数据后，研究人员仍需根据具体模式需求组合参数和气象输入数据，造成不必要的代码重复。针对这些问题，改进应围绕提高数据的安全性、降低数据下载时间成本、软件与数据独立维护、集合数据读取等。
+GriddingMachine项目提供了Julia语言的数据下载、读取以及在线请求的全功能接口，并提供了Matlab、Octave、Python和R的数据下载接口，为多源数据的统一访问提供了一个解决方案。然而，随着数据的增多和应用需求扩展，原有流程在数据维护和模式接入方面亟需改进。例如，v0.2版本的数据存储在加州理工学院的FTP服务器上，存在服务关停风险和数据下载带宽限制；Artifacts.toml文件只能通过GriddingMachine版本更新（即便核心代码不变），且在国内存在网络不稳定的问题；标准已压缩的NetCDF文件仍然再次经外层tar.gz压缩后分发，使用前还需解压，对于大文件非常不友好。此外，获得标准网格数据后，研究人员仍需根据具体模式需求组合参数和气象输入数据，造成不必要的代码重复。针对这些问题，改进应围绕提高数据的安全性、降低数据下载时间成本、软件与数据独立维护、集合数据读取等。
 
 本研究将从数据预处理、分发与读取三个方面更新GriddingMachine，在保证原数据的一致性的同时，降低数据获取的难度。我们同时完善了Matlab、Octave、Python和R语言对新版数据的自动下载支持，并新增了C和Fortran语言的自动下载支持。
 
 ## 2 GriddingMachine框架
 
-新版GriddingMachine（v0.5）在原有数据获取与读取功能的基础上，增加了数据标准化处理环节（图1）。Cartographer负责网格数据的标准化与验证，相应的处理程序由GriddingMachineDatasets提供。GriddingMachine.jl中的Collector负责更新数据库文件和下载数据，Indexer负责读取单个数据集或组合多源数据。研究人员也可以通过Requestor向独立部署的GMServer请求指定格点的数据，无需将整个文件下载到本地。GriddingMachine.jl的安装与关键方法使用如下：
+新版GriddingMachine（v0.5；图1）在原有数据获取与读取功能的基础上，增加了数据标准化处理环节（Cartographer模块）和服务器功能（独立的外部GMServer模块）。GriddingMachine v0.5包含以下核心功能模块：Cartographer负责网格数据的标准化与验证，Collector负责更新数据库文件和下载数据，Indexer负责读取单个数据集或组合多源数据，Requestor负责向GMServer请求指定格点的数据（用户端无需将整个文件下载到本地）。GriddingMachine.jl的安装方法使用如下：
 
 ```text
 pkg> add GriddingMachine
@@ -61,28 +61,28 @@ julia> using GriddingMachine
 
 ### 2.1 Cartographer：数据标准化处理
 
-Cartographer用来提供数据标准化及验证功能，方便研究人员将不同来源的网格数据整理为GriddingMachine采用的标准NetCDF文件。我们在GriddingMachineDatasets中提供通用处理程序，这样研究人员通过配置说明源数据的结构和转换要求即可复用相应的处理方法。标准文件则直接沿用v0.2的规则经纬网与变量约定[2]：以经度、纬度为前两维，可选第三维表示时间维度，如月份；数值以实际物理值保存，变量说明和单位也会一并被保留；读取时，缺失值统一用`NaN`表示。具体约定可见表1。
+Cartographer模块提供数据标准化及验证功能，方便研究人员将不同来源的网格数据整理为GriddingMachine采用的标准NetCDF文件。标准文件沿用v0.2的规则经纬网与变量约定[2]：以经度、纬度为前两维，可选第三维表示时间维度，如月份；数值以实际物理值保存，变量说明和单位也会一并被保留；读取时，缺失值统一用`NaN`表示。具体约定详见表1。为方便用户，我们提供了基于Python编写的可视化软件，进一步简化数据预处理流程。
 
 **表1 GriddingMachine标准NetCDF文件的主要约定**
 
-**Table 1 Main conventions for standard NetCDF files in GriddingMachine.**
+**Table 1. Main conventions for standard NetCDF files in GriddingMachine.**
 
-| 规范要素 | 统一约定 |
+| 规范要素 | 标准化约定 |
 |---|---|
 | 文件与网格 | 同一版数据库中，每个标签对应一个NetCDF文件，采用全球规则经纬网 |
 | 维度顺序 | Julia数组的前两维为经度（`lon`）和纬度（`lat`），第三维（`ind`）可表示时间、土层或植物功能型等 |
-| 坐标方向 | 经度自西向东，纬度自南向北，坐标值对应格点中心 |
-| 数据与元数据 | 主变量`data`保存实际物理量值，变量属性记录说明和单位。可选的不确定性变量`std`与`data`形状相同 |
+| 坐标方向 | 经度自西向东从（−180～180），纬度自南向北（−90～90），坐标值对应格点中心 |
+| 数据与元数据 | 主变量data保存实际物理量值，变量属性记录说明和单位。可选的不确定性变量std与data形状相同（如果std不存在则返回NaN） |
 | 范围与缺失值 | 超出设定范围的数值按缺失值处理，读取时未填补的缺失值以`NaN`表示 |
 | 处理记录 | 在变量属性中记录维度调整、坐标重排、数值换算和缺失值填补等操作 |
 
-研究人员可以通过程序或本地交互式界面生成YAML配置文件，在里面说明使用哪个输入文件、读取哪个变量、各维度代表什么、数据单位和有效范围是什么，以及如何处理缺失值。以后新增或更新同类数据时，不用重新编写转换程序，只需根据新数据修改配置中的输入文件、变量名称和处理参数，就可以继续使用已有程序。不过，通用程序处理的是规则经纬网数据。如果源数据使用非规则网格或区域投影，就需要先用该数据源专用的预处理程序，将数据转到规则经纬网上，再交给通用程序处理。
+Cartographer标准化功能通过YAML配置文件实现，用户可以直接编辑或本地交互式界面生成YAML配置文件，在里面说明输入文件、相应变量、维度信息、数据单位、数值有效范围以及缺失值处理方案。在新增或更新同类数据时，只需根据新数据修改配置中的相应设置即可继续使用已有程序。如果源数据使用非规则网格或投影方式，需要先预处理成规则经纬格式，再交给通用程序处理。
 
-程序读取并检查配置后，会先把数据的维度顺序和经纬度排列调整到统一标准。比如，源数据的维度顺序是“纬度、经度”，纬度从北向南排列，经度范围为0°～360°，程序就会将维度改为“经度、纬度”，把纬度改为从南向北排列，再将经度及对应的数据重新排序，使经度范围变为−180°～180°，并从西向东排列。调整时，数据会随坐标一起移动，保证每个数值仍对应原来的地理位置。之后，程序会按配置中的缩放系数和偏移量换算数值，并将超出有效范围的值标记为缺失值。
+程序读取并检查配置后，会先把数据的维度顺序和经纬度排列调整到统一标准。比如，源数据的维度顺序是“纬度、经度”，纬度从北向南排列，经度范围为0°–360°，程序就会将维度改为“经度、纬度”，把纬度改为从南向北排列，再将经度及对应的数据重新排序，使经度范围变为−180°–180°，并从西向东排列。调整时，数据会随坐标一起移动，保证每个数值仍对应原来的地理位置。之后，程序会按配置中的缩放系数和偏移量换算数值，并将超出有效范围的值标记为缺失值。
 
-缺失值填补策略由配置文件中的 `GAPFILL` 字段控制。研究人员可以根据变量的物理含义，保留原有的缺失值，也可以用常数或均值填补陆地区域的缺失值。例如，处理高程数据（ELEV）时，我们用0填补陆地区域的缺失值。除了填补缺失值，程序还可以根据数据覆盖要求，检查陆地区域或整个数据范围内是否存在缺失值；对于类别数据，也可以将数值转换为整数。具体配置方法和字段说明见补充材料S3。
+缺失值填补策略由配置文件中的 `GAPFILL` 字段控制。研究人员可以根据变量的物理含义，保留原有的缺失值，也可以用常数或均值填补陆地区域的缺失值。例如，处理海拔数据（ELEV）时，我们用0填补陆地区域的缺失值。除了填补缺失值，程序还可以根据数据覆盖要求，检查陆地区域或整个数据范围内是否存在缺失值；对于类别数据，也可以将数值转换为整数。具体配置方法和字段说明见补充材料S3。
 
-在处理数据的过程中，程序会生成带经纬度坐标轴的空间分布图，研究人员可用来确认数据的位置和方向。确认无误后程序会按数据标签保存标准文件，并将实际执行的维度调整、数值换算及缺失值填补等变更写入NetCDF变量属性。文件被保存后，文件验证程序会检查维度和变量、数组形状、数值范围及缺失值分布；有些陆地区域数据要求有完整的变量，我们的程序还会结合相应分辨率的陆地掩膜，检查陆地格点是否存在缺失值。我们会将记录处理规则的配置文件、对应的配置规范版本（`SCHEMA_VERSION`），以及本次处理所用的输入数据和代码运行环境一起保存，方便日后在相同条件下重新处理数据。
+在处理数据的过程中，程序会生成带经纬度坐标轴的空间分布图，以便研究人员最终确认数据的位置和方向。确认无误后，程序会按数据标签保存标准文件，并将实际执行的维度调整、数值换算及缺失值填补等变更写入NetCDF变量属性。文件被保存后，文件验证程序会检查维度和变量、数组形状、数值范围及缺失值分布；有些陆地区域数据要求有完整的变量，我们的程序还会结合相应分辨率的陆地掩膜，检查陆地格点是否存在缺失值。此外，程序每对原始数据处理一次，便生成一次更改记录，并保存在参数的属性之中。我们会将记录处理规则的配置文件、对应的配置规范版本（`SCHEMA_VERSION`），以及本次处理所用的输入数据和代码运行环境一起保存，方便日后在相同条件下重新处理数据。确认文件无误之后，我们计算并保存文件的SHA256哈希值，以保证下载的数据和标准化之后的源文件相同。
 
 配置完成后，可在GriddingMachineDatasets环境中调用标准化程序：
 
@@ -94,13 +94,13 @@ process_dataset!("dataset.yml")
 
 这里的`dataset.yml`记录了输入文件和相应的数据处理规则。
 
-### 2.2 数据文件共享
+### 2.2 数据与数据库文件共享
 
-标准化后的文件可以放到Zenodo、ScienceDB等科研数据平台上共享，也可以在机构服务器上保存一份镜像。通过这种方式，使用的数据就不必只靠某一台机构服务器来提供，研究人员也能从不同地址下载同一份文件。
+GriddingMachine的标准化数据以单个NetCDF文件作为共享单元，每个文件分配一个唯一的数据标识，文件名与数据标签对应。2022版GriddingMachine（v0.2）将NetCDF文件经外层tar.gz压缩后分发，使用前需要解压；新版GriddingMachine（v0.5）直接分发NetCDF文件，使下载后的文件可以直接用于读取，减少了数据处理、数据获取与使用之间的处理步骤。
 
-我们的标准化数据以单个NetCDF文件作为共享单元，文件名与数据标签对应。2022版GriddingMachine（v0.2）将NetCDF文件经外层`tar.gz`压缩后分发，使用前需要解压；新版GriddingMachine（v0.5）直接分发NetCDF文件，使下载后的文件可以直接用于读取，减少了数据获取与使用之间的处理步骤。
+文件通过超文本传输协议（HTTP/HTTPS）或文件传输协议（File Transfer Protocol，FTP）地址提供下载，同一数据标签可登记多个镜像。我们将标准化后的文件放到Zenodo和ScienceDB等科研数据平台上共享（HTTP/HTTPS），同时在内网FTP服务器上保存一份镜像。通过这种方式，使用的数据就不必只靠某一台机构服务器来提供，研究人员也能从不同地址下载同一份文件。实际应用中，GriddingMachine的Collector模块会根据服务器的ping值自动从最快的服务器上下载。
 
-文件通过超文本传输协议（HTTP/HTTPS）或文件传输协议（File Transfer Protocol，FTP）地址提供下载，同一数据标签可登记多个镜像。文件的下载地址和完整性信息由数据库文件统一记录。分发位置调整时，数据提供方可更新相应记录，科研程序继续通过标签获取数据。
+文件的下载地址和完整性信息由数据库文件统一记录。分发位置调整时，数据提供方可更新相应记录，科研程序继续通过标签获取数据。
 
 ### 2.3 数据库文件
 
