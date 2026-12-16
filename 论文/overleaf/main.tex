@@ -46,6 +46,7 @@
 \par\noindent \textbf{姜皓}\textsuperscript{1,2}　\textbf{陶善飞}\textsuperscript{1,2}　\textbf{王玉杰}\textsuperscript{1,2,*}
 \par\noindent \textsuperscript{1} 中国科学技术大学风云卫星遥感联合实验室，安徽 合肥 230026
 \par\noindent \textsuperscript{2} 崂山实验室，山东 青岛 266237
+\par\noindent 第一作者：姜皓（hao.jiang@mail.ustc.edu.cn）
 \par\noindent \textsuperscript{*} 通讯作者（wyujie@ustc.edu.cn）\\
 }
 
@@ -63,6 +64,7 @@
 \par\noindent \textbf{Hao JIANG}\textsuperscript{1,2}, \textbf{Shanfei TAO}\textsuperscript{1,2}, \textbf{Yujie WANG}\textsuperscript{1,2,*}
 \par\noindent \textsuperscript{1} Joint Laboratory of Fengyun Remote Sensing, University of Science and Technology of China, Hefei 230026, Anhui, China
 \par\noindent \textsuperscript{2} Laoshan Laboratory, Qingdao 266237, Shandong, China
+\par\noindent First author: Hao Jiang (hao.jiang@mail.ustc.edu.cn)
 \par\noindent \textsuperscript{*} Corresponding author (wyujie@ustc.edu.cn)\\
 }
 
@@ -89,7 +91,7 @@ GriddingMachine项目提供了Julia的数据下载、读取以及在线请求的
 
 
 \section{GriddingMachine框架}
-新版GriddingMachine（v0.5）在原有的Collector、Indexer、Requestor子模块的基础上，添加了Cartographer子模块用于数据处理功能层（图\ref{fig:1}），并提供独立的Server模块以搭建服务器利用Requestor功能（防止Genie依赖关系影响GriddingMachine安装及首次运行速度）。GriddingMachine各模块的核心功能如下，Cartographer：标准化数据并验证、Collector：更新数据库及下载数据、Indexer：读取数据及数据集、Requestor：在不下载数据的情况下从服务器端获取格点数据、Server：搭建服务器和Requstor互通。GriddingMachine.jl的安装与关键方法使用如下：
+新版GriddingMachine（v0.5）在原有数据获取与读取功能的基础上，增加了数据标准化处理环节（图\ref{fig:1}）。Cartographer负责网格数据的标准化与验证，相应的处理程序由GriddingMachineDatasets提供。GriddingMachine.jl中的Collector负责更新数据库文件和下载数据，Indexer负责读取单个数据集或组合多源数据。研究人员也可以通过Requestor向独立部署的GMServer请求指定格点的数据，无需将整个文件下载到本地。GriddingMachine.jl的安装与关键方法使用如下：
 
 
 
@@ -129,17 +131,17 @@ Cartographer用来提供数据标准化及验证功能，方便研究人员将�
 \toprule
 \textbf{规范要素} & \textbf{统一约定} \\
 \midrule
-文件与网格 & 一个标签对应一个NetCDF文件；采用规则经纬网，默认全球覆盖，并声明坐标参考 \\
+文件与网格 & 同一版数据库中，每个标签对应一个NetCDF文件，采用全球规则经纬网 \\
 \midrule[0.25pt]
-维度顺序 & 二维\nolinkurl{(lon, lat)}或三维\nolinkurl{(lon, lat, ind)}；\nolinkurl{ind}表示月份等周期索引 \\
+维度顺序 & Julia数组的前两维为经度（\nolinkurl{lon}）和纬度（\nolinkurl{lat}），第三维（\nolinkurl{ind}）可表示时间、\allowbreak{}土层或植物功能型等 \\
 \midrule[0.25pt]
-坐标方向 & 经度自西向东，范围为\nolinkurl{[-180, 180)}；纬度自南向北；坐标与数据逐点对应 \\
+坐标方向 & 经度自西向东，纬度自南向北，坐标值对应格点中心 \\
 \midrule[0.25pt]
-数据与元数据 & \nolinkurl{data}为主变量，\nolinkurl{std}为可选的同形不确定性变量；保存实际物理值、\allowbreak{}变量说明和单位 \\
+数据与元数据 & 主变量\nolinkurl{data}保存实际物理量值，变量属性记录说明和单位。可选的不确定性变量\nolinkurl{std}与\nolinkurl{data}形状相同 \\
 \midrule[0.25pt]
-范围与缺失值 & 按变量有效范围处理数值；未填补的缺失值在读取后统一表示为\nolinkurl{NaN} \\
+范围与缺失值 & 超出设定范围的数值按缺失值处理，读取时未填补的缺失值以\nolinkurl{NaN}表示 \\
 \midrule[0.25pt]
-处理记录 & NetCDF变量属性记录维度、\allowbreak{}坐标及数值处理的实际变更 \\
+处理记录 & 在变量属性中记录维度调整、\allowbreak{}坐标重排、\allowbreak{}数值换算和缺失值填补等操作 \\
 \bottomrule
 \end{tabular}
 \endgroup
@@ -179,22 +181,20 @@ process_dataset!("dataset.yml")
 
 数据库文件被用来记录数据标签、\allowbreak{}文件位置等信息。我们将原来放在软件包内的\nolinkurl{Artifacts.toml}改为单独维护的\nolinkurl{Artifacts.yaml}。在后续新增数据或调整下载地址时，只需更新数据库文件，不用同时发布新版软件。文件采用YAML文本格式，我们会在Zenodo上保存它的不同版本。研究人员也可以保留试验时使用的数据库文件，方便日后查看当时用了哪些数据，以及这些数据的下载地址。
 
-数据库文件以数据标签为索引，每个标签对应一条记录，记录数据文件下载后的存储路径（\nolinkurl{PATH}）、可用的镜像下载地址（\nolinkurl{URL}），以及用于完整性校验的文件大小（字节数，\nolinkurl{SIZE}）和 SHA-256 摘要（\nolinkurl{SHA256}）。登记数据时，程序首先计算标准 NetCDF 文件的字节数并生成 SHA-256 摘要，再将计算结果与下载地址等信息写入数据库文件。运行过程中，Collector 根据数据库记录定位并下载文件，随后由 Indexer 读取其中的数据。由于数据存储路径和下载地址均由数据库文件管理，新增数据或调整下载地址时，只需更新相应记录，无需修改软件代码。
+数据库文件以数据标签为索引，每条记录包含数据文件的本地存储路径（\nolinkurl{PATH}）和一个或多个下载地址（\nolinkurl{URL}）。登记数据时，还可以将标准NetCDF文件的字节数（\nolinkurl{SIZE}）和SHA-256摘要（\nolinkurl{SHA256}）写入数据库文件。Collector下载文件时，按记录中已有的校验信息核对文件大小或摘要。启用严格校验时，两项信息都须齐全且与下载的文件一致。各字段的登记情况见补充材料S7.2。
 
 以中分辨率成像光谱仪（Moderate Resolution Imaging Spectroradiometer，MODIS）的2020年叶面积指数数据为例，数据库文件中的记录如下。这里展示其中一个下载地址，多个镜像可依次列在\nolinkurl{URL}下：
 
 % Keep each short example compact and together with its explanation.
 \begingroup\singlespacing
-\begin{Verbatim}[fontsize=\small,frame=single,framesep=5pt]
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=5pt]
 # One download address from the existing LAI catalog entry.
 LAI_MODIS_2X_8D_2020_V1:
   PATH: "public/v0"
   SIZE: 13936426
-  SHA256: >-
-    fda32f694a38d9d3c5244cd5bd739825c7441c918d91e56442a553ab4fa5d0df
+  SHA256: "fda32f694a38d9d3c5244cd5bd739825c7441c918d91e56442a553ab4fa5d0df"
   URL:
-    - >-
-      https://zenodo.org/records/17732092/files/LAI_MODIS_2X_8D_2020_V1.nc
+    - "https://zenodo.org/records/17732092/files/LAI_MODIS_2X_8D_2020_V1.nc"
 \end{Verbatim}
 \endgroup
 
@@ -206,7 +206,7 @@ LAI_MODIS_2X_8D_2020_V1:
 
 Collector会根据数据库文件下载数据，并且管理已经下载到本地的文件。使用的时候程序会先读取本地的\nolinkurl{Artifacts.yaml}，如果本地没有这个文件，就会从配置好的远端地址获取。研究人员也可以根据需要指定数据库文件的来源，或手动更新数据库，以获取新增或修订后的数据。更新时，程序会先检查新文件的结构和字段，确认无误后再替换本地文件，并保留上一个可用版本。
 
-获取数据时，Collector会先根据数据标签，看看本地有没有符合数据库文件记录的文件。有的话就直接返回文件的本地路径，不再重复下载；如果没有或已有文件不符合记录，就按记录中的地址下载。新下载的文件会先放在临时位置，程序根据数据库文件中记录的完整性信息检查通过后，才会把它移到正式位置。如果某个镜像无法访问，或者下载的文件没有通过检查，程序会换一个镜像继续尝试。即使所有地址都下载失败，也不会删除原有文件。我们还提供了按访问延迟给候选镜像排序的功能，让程序优先尝试响应较快的地址。除了获取单个数据集，研究人员也可以按选定的标签批量同步数据，或同步整个数据库中的数据，方便管理本地文件。数据库文件的字段说明和调用示例可见补充材料S2。
+获取数据时，Collector会先根据数据标签，看看本地有没有符合数据库文件记录的文件。有的话就直接返回文件的本地路径，不再重复下载；如果没有或已有文件不符合记录，就按记录中的地址下载。程序将下载的文件暂存到本地。对于登记了文件大小或摘要的条目，程序会在核对无误后将文件移至正式位置。如果某个镜像无法访问，或者下载的文件没有通过检查，程序会换一个镜像继续尝试。即使所有地址都下载失败，也不会删除原有文件。我们还提供了按访问延迟给候选镜像排序的功能，让程序优先尝试响应较快的地址。除了获取单个数据集，研究人员也可以按选定的标签批量同步数据，或同步整个数据库中的数据，方便管理本地文件。数据库文件的字段说明和调用示例可见补充材料S2。
 
 例如，更新数据库文件后，可按上述叶面积指数数据的标签获取文件：
 
@@ -256,7 +256,7 @@ value = read_dataset(tag, 40.0329, -105.5464, 8)
 
 \subsubsection{多源数据集合读取}
 
-陆面参数集合把土壤、\allowbreak{}冠层、\allowbreak{}叶片、\allowbreak{}地形、\allowbreak{}陆地掩膜和植物功能型等数据整理为模式所需的参数。研究人员在使用时只需指定集合名称、\allowbreak{}年份和经纬度，接口就会根据各数据的网格分辨率，读取目标位置对应的格点数据，再根据该位置的陆面状态组合参数。本文使用的第二套陆面参数集合\nolinkurl{gm2}包含14类标准化数据，其中冠层聚集度为月尺度数据。对于叶面积指数、\allowbreak{}叶绿素、\allowbreak{}冠层聚集度和最大羧化速率等随季节变化的变量，程序会先处理缺失值，再将它们统一为逐日序列。具体来说，月尺度数据按各月的实际天数展开，8日尺度数据按每期覆盖的日期展开，最终得到对应年份的365日或366日序列。
+陆面参数集合把土壤、\allowbreak{}冠层、\allowbreak{}叶片、\allowbreak{}地形、\allowbreak{}陆地掩膜和植物功能型等数据整理为模式所需的参数。研究人员在使用时只需指定集合名称、\allowbreak{}年份和经纬度，接口就会根据各数据的网格分辨率，读取目标位置对应的格点数据，再根据该位置的陆面状态组合参数。本文使用的第二套陆面参数集合\nolinkurl{gm2}包含14类标准化数据。其中，叶面积指数、\allowbreak{}叶绿素和冠层聚集度的时间分辨率分别为8日、\allowbreak{}7日和1个月。程序先处理缺失值，再将各期数值赋给相应日期，得到平年365日或闰年366日的逐日序列。最大羧化速率采用年尺度数据，全年各日取值相同。
 
 在组合参数时，我们分别处理采用C3和C4光合途径的植物，保留它们在叶片光学参数和Medlyn气孔导度模型参数上的差异\cite{ref3,ref4}，并根据叶片羧化能力与电子传递能力之间的关系计算相关光合参数\cite{ref5}。处理后的参数按统一的字段名称保存，程序还会检查所需字段是否齐全、\allowbreak{}哪些位置仍有缺失值。具体的换算方法和模式适配过程见第3.4节及补充材料S1。
 
@@ -336,21 +336,21 @@ series, uncertainty = request_site_data(
 \toprule
 \textbf{功能环节} & \textbf{v0.2} & \textbf{v0.5} \\
 \midrule
-数据标准化 & 数据源专用脚本与贡献流程 & 共享YAML配置与通用处理流程，支持配置生成及结果核查 \\
+数据标准化 & 按数据源分别编写处理脚本 & 通过YAML配置复用处理程序，统一检查处理结果 \\
 \midrule[0.25pt]
-数据文件共享 & 机构FTP分发；NetCDF外层\nolinkurl{tar.gz}归档 & Zenodo、\allowbreak{}ScienceDB及机构镜像共享；直接分发NetCDF \\
+数据文件共享 & 通过机构FTP分发\nolinkurl{tar.gz}压缩包 & 可通过Zenodo、\allowbreak{}ScienceDB和机构服务器直接分发NetCDF文件 \\
 \midrule[0.25pt]
-数据库文件 & Julia包内置\nolinkurl{Artifacts.toml} & 独立维护\nolinkurl{Artifacts.yaml}，数据目录与软件分别更新 \\
+数据库文件 & \nolinkurl{Artifacts.toml}随软件包更新 & 独立维护\nolinkurl{Artifacts.yaml}，新增数据或更换下载地址时无需更新软件 \\
 \midrule[0.25pt]
-数据自动获取 & 多URL下载、\allowbreak{}哈希核验及解包 & 多镜像回退，临时文件核验后更新正式文件 \\
+数据自动获取 & 通过Julia下载、\allowbreak{}校验并解包 & 可依次尝试多个镜像，按已登记的文件大小或摘要核验后保存 \\
 \midrule[0.25pt]
-多语言下载 & 提供Matlab、\allowbreak{}Octave、\allowbreak{}Python和R下载接口 & 完善原有接口，新增C和Fortran；支持URL或标签下载与完整性核验 \\
+多语言下载 & 支持Matlab、\allowbreak{}Octave、\allowbreak{}Python和R & 新增C和Fortran，6种语言均可按网址或数据标签下载文件 \\
 \midrule[0.25pt]
-单文件读取 & \nolinkurl{read_LUT}读取全域网格、\allowbreak{}周期切片及格点数据 & \nolinkurl{read_dataset}按路径或标签读取，保留\nolinkurl{read_LUT}兼容调用 \\
+单文件读取 & \nolinkurl{read_LUT}按文件路径读取网格或格点数据 & \nolinkurl{read_dataset}可直接按标签或路径读取，保留\nolinkurl{read_LUT}作为别名 \\
 \midrule[0.25pt]
-多源数据集合读取 & 通用网格读取，模式输入由使用者组织 & 按集合名称、\allowbreak{}年份和位置组织陆面参数与气象驱动 \\
+多源数据集合读取 & 使用者逐个读取文件并整理模式输入 & 按集合名称、\allowbreak{}年份和位置提取陆面参数或气象驱动，统一组织时间序列 \\
 \midrule[0.25pt]
-在线格点访问 & Requestor按格点请求服务器数据 & 保留格点请求；独立GMServer在服务端复用Collector和Indexer \\
+在线格点访问 & 通过Requestor请求单个数据集的格点数据 & 独立部署的GMServer还可提供指定格点的陆面参数和气象驱动 \\
 \bottomrule
 \end{tabular}
 \endgroup
@@ -359,7 +359,7 @@ series, uncertainty = request_site_data(
 \FloatBarrier
 
 \section{应用案例与评价方法}
-应用案例分别考察数据标准化、分发和模式接入中的改进效果。受控处理实例与真实最优插值海表温度数据（Optimum Interpolation Sea Surface Temperature，OISST）用于检验统一流程对维度、坐标和数值差异的处理；ELEV与叶面积指数数据（Leaf Area Index，LAI）用于比较有无外层归档时的数据获取和首次读取时间，网络镜像实验进一步核对不同地址所提供文件的一致性。北美通量观测站US-NR1附近格点的陆面参数与气象驱动用于考察多源数据能否形成模式输入，并通过跨操作系统测试检查核心流程的运行一致性。各案例与评价指标见表3。
+我们以海表温度、\allowbreak{}高程和叶面积指数为例，分别从格点数值的一致性和首次读取所需的时间评价数据标准化与分发方式的改进。在此基础上，以北美通量观测站US-NR1为例，检验从不同数据源读取的陆面参数和气象驱动能否用于Emerald模式的初始化和首步计算。各案例所用数据及评价指标见表3。
 
 % Keep captions and all rows together; thin rules distinguish parallel entries.
 \begin{table}[!htbp]\centering
@@ -370,157 +370,162 @@ series, uncertainty = request_site_data(
 \caption*{\textbf{Table 3 Application cases and evaluation metrics for the GriddingMachine framework updates.}}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\gmTableWidth}>{\raggedright\arraybackslash}p{0.46\gmTableWidth}>{\raggedright\arraybackslash}p{0.36\gmTableWidth}@{}}
 \toprule
-\textbf{评价内容} & \textbf{实验数据与对照} & \textbf{主要评价指标} \\
+\textbf{评价内容} & \textbf{数据与对照方式} & \textbf{主要评价指标} \\
 \midrule
-标准化与重复处理 & 31组受控处理及构造参考；配置生成与贡献流程；ELEV重复处理3次；OISST V2.1独立解码对照 & 维度、\allowbreak{}坐标、\allowbreak{}有效值掩膜与逐点数值；重复生成摘要；登记与获取结果 \\
+数据标准化 & 31组受控实例、\allowbreak{}高程数据重复处理及OISST独立解码对照 & 格点位置、\allowbreak{}缺失值分布、\allowbreak{}逐点差值和文件摘要 \\
 \midrule[0.25pt]
-文件分发效率 & ELEV与LAI；Windows和macOS回环HTTP；直接NetCDF与外层\nolinkurl{tar.gz}对照 & 端到端时间、\allowbreak{}传输字节与文件存储占用 \\
+文件分发 & 高程和叶面积指数数据分别以NetCDF文件和\nolinkurl{tar.gz}压缩包分发 & 首次读取用时、\allowbreak{}传输量及同时保留的文件总大小 \\
 \midrule[0.25pt]
-目录更新与镜像获取 & 13类镜像状态及目录更新；Zenodo公共网络与中国科学技术大学（以下简称中科大）校内网FTP—Zenodo同文件获取；ERA5降水单位修订及原标签访问 & 候选镜像选择；文件大小与SHA-256；临时及正式文件状态；修订后标签访问与缓存复用 \\
+目录与镜像 & ERA5降水文件修订、\allowbreak{}13种受控情形及4个数据集的双镜像访问 & 标签与文件的对应关系、\allowbreak{}下载成功次数、\allowbreak{}文件完整性和本地复用 \\
 \midrule[0.25pt]
-模式输入组织 & 参考数据核对；US-NR1的14类陆面数据与8类ERA5逐时数据；非植被格点；底层读取对照及Emerald初始化、\allowbreak{}60 s首步 & 字段与形状、\allowbreak{}时间轴、\allowbreak{}量纲与逐点数值；初始化与首步状态 \\
+模式输入 & 在US-NR1站点读取14类陆面数据和8类气象驱动，在撒哈拉格点核对植被判定 & 格点判定、\allowbreak{}参数字段、\allowbreak{}逐小时差值、\allowbreak{}时间轴及模式初始化和首步状态 \\
 \midrule[0.25pt]
-跨操作系统运行与多语言下载 & Windows、\allowbreak{}macOS和Linux持续集成，Windows/macOS独立环境；Matlab、\allowbreak{}Octave、\allowbreak{}Python、\allowbreak{}R、\allowbreak{}C和Fortran的URL与标签下载 & 数据结构、\allowbreak{}逐点数值与文件摘要；接口状态、\allowbreak{}镜像回退、\allowbreak{}错误返回与缓存保留 \\
+跨环境使用 & 3个操作系统上的核心功能测试及6种非Julia语言的下载测试 & 与参考值的一致性、\allowbreak{}文件完整性及下载失败时的文件状态 \\
 \bottomrule
 \end{tabular}
 \endgroup
 \label{tab:3}
 \end{table}
 \FloatBarrier
-\subsection{数据生产与标准化及OISST案例}
-\subsubsection{共享处理规范与质量控制}
-为检验YAML驱动流程能否正确处理多维网格数据，本文构造以空间位置编码的参考数组：二维数组的值由经纬度索引共同确定，三维数组进一步加入周期索引。数组值与位置之间的对应关系已知，因此可逐点核对维度交换、方向翻转、经度平移和周期组织后的结果。
+\subsection{网格数据标准化与一致性检验}
+\subsubsection{受控数据转换与重复处理}
+调整经纬度的排列顺序时，即使数值范围没有变化，数据也可能与原来的地理位置错开。为此，我们构造了两组参考数组，二维数组中各格点的取值由经纬度索引确定，三维数组中各格点的取值还随周期而变化。这样，调整维度顺序、\allowbreak{}翻转坐标或平移经度后，便可逐点核对数值与位置的对应关系。
 
-处理实例按评价目标分为结构转换、数值处理以及配置一致性与流程复用三类。结构转换比较\nolinkurl{(lon,lat)}与\nolinkurl{(lon,lat,ind)}标准输入、\nolinkurl{(lat,lon)}与\nolinkurl{(ind,lat,lon)}源排列，以及坐标翻转和\texttt{0\ensuremath{\sim}360°}经度平移后的逐点对应关系。数值处理依据设定规则核对线性缩放、范围过滤和缺失值填补结果。配置一致性与流程复用则核对字段与变量数量、\nolinkurl{data/std}的保存结果，以及已有数据集与标签的状态，确认配置生成、重复执行与目录登记是否遵循同一约定。
+对于需要换算的变量，我们还核对了线性换算的结果、\allowbreak{}有效范围以外的数值和缺失值的处理，以及主变量与不确定性变量的对应关系。
 
-围绕上述评价目标设计31组处理实例，其中29组非交互实例在Windows、\allowbreak{}macOS和\allowbreak{}Linux持续集成环境中采用相同判据运行；空间方向测试V01和V02分别呈现正确方向和南北反转，用于核对方向控制。完整分类矩阵见补充材料S4。
+31组实例中，29组在Windows、\allowbreak{}macOS和Linux上按相同的判据自动检查，另两组通过人工判读空间分布图，检查能否识别南北方向反转的情形（补充材料S4）。
 
-配置构建器分别以二维数据、含不确定性变量的三维数据和经纬度变换数据为输入，生成YAML并执行标准化，再将输出与参考数组比较。数据贡献案例进一步覆盖配置生成、自动与人工质量检查、发布、目录登记，以及下游目录更新、下载和读取，以检验处理结果能否在各环节间连续使用。
+我们分别为二维数据、\allowbreak{}带有不确定性变量的三维数据和需要调整经纬度的数据生成YAML配置，并将标准化结果与参考数组比较。随后，将标准文件登记到数据库中，按标签重新下载和读取，逐点核对发布前后的数值。
 
-ELEV重复处理案例以已有标准NetCDF为输入，先比较统一读取与底层NetCDF读取所得的数组和坐标，再采用显式标准维度、\nolinkurl{KEEP_AS_IS}及不执行缩放和范围裁剪的配置连续处理3次。比较各次输出的\nolinkurl{data/lon/lat}与输入，并核对输出文件的SHA-256，以检验重复处理是否保持数据值和空间结构。
+为检验重复处理对已有标准文件的影响，我们将同一份高程数据（ELEV）连续处理3次，保留原有维度和缺失值，不进行缩放或有效范围过滤。每次均逐点核对经纬度和高程，并比较3个输出文件的SHA-256摘要。
 
-\subsubsection{OISST异构数据集标准化}
-OISST案例用于检验共享配置对真实异构源数据的适配。采用美国国家海洋和大气管理局国家环境信息中心（NOAA/NCEI）发布的0.25°逐日OISST V2.1数据，选用仅使用甚高分辨率辐射计（AVHRR）数据的版本\cite{ref7}，选取2022年2月25日文件。原始\nolinkurl{sst}变量在NetCDF中声明为\texttt{time\ensuremath{\times}zlev\ensuremath{\times}lat\ensuremath{\times}lon}，其中\nolinkurl{zlev}和\nolinkurl{time}均为单例维度；Julia读取后的数组顺序为\texttt{lon\ensuremath{\times}lat\ensuremath{\times}zlev\ensuremath{\times}time}，形状为1440\ensuremath{\times}720\ensuremath{\times}1\ensuremath{\times}1。经度覆盖0.125°\ensuremath{\sim}359.875°，存储类型为Int16，并以0.01缩放因子解码为摄氏度。
+\subsubsection{OISST数据的独立解码对照}
+我们选用美国国家海洋和大气管理局国家环境信息中心（NOAA/NCEI）发布的逐日最优插值海表温度（Optimum Interpolation Sea Surface Temperature，OISST）V2.1数据\cite{ref7}。这里用的是2022年2月25日的AVHRR-only产品，空间分辨率为0.25\ensuremath{{}^{\circ}}。源文件中海表温度变量按时间、\allowbreak{}垂向层、\allowbreak{}纬度和经度排列，Julia读取后的数组形状为1440\ensuremath{\times}720\ensuremath{\times}1\ensuremath{\times}1。经度从0.125\ensuremath{{}^{\circ}}递增至359.875\ensuremath{{}^{\circ}}，温度以16位整数存储。
 
-数据源专用预处理模块提取唯一的垂向层和时间层，共享YAML配置进一步完成维度声明、\texttt{0°\ensuremath{\sim}360°}至\texttt{[\ensuremath{-}180°, 180°)}的经度重排、有效范围控制和缺失值策略，生成\nolinkurl{SST_OISST_4X_1D_20220225_V1}标准化数据。
+由于垂向和时间两个维度的长度都是1，预处理程序可以直接取出当天的二维海表温度数据，再把文件中的整数换算成摄氏温度。之后，程序按配置把经度调整到[\ensuremath{-}180\ensuremath{{}^{\circ}}, 180\ensuremath{{}^{\circ}})范围内，温度数据也随经度一起重新排列。我们把海表温度的有效范围设为\ensuremath{-}3\ensuremath{\sim}45 \ensuremath{{}^{\circ}\mathrm{C}}，并保留原有的缺失值。
 
-独立参考流程直接读取未缩放的Int16存储值，根据原始NetCDF中的缩放因子\nolinkurl{scale_factor}、偏移量\nolinkurl{add_offset}和填充值\nolinkurl{_FillValue}计算物理值与缺失值掩膜，并独立计算目标经度索引。参考结果记录全域统计量、10个确定性有效格点和10个缺失格点。标准化数据连续生成3次，逐点比较坐标、有效值掩膜和物理值。随后根据标准NetCDF文件建立包含逻辑路径、镜像地址、字节数和SHA-256的目录条目，通过回环HTTP执行事务式下载，再由统一读取接口完成全域网格的逐点核对。
+作为独立对照，我们直接读取源文件中未经缩放的整数，将\ensuremath{-}999标记为缺失值，其余数值按缩放因子0.01和偏移量0换算为摄氏温度，再根据原始经度单独计算各列在新网格中的位置。我们将3次标准化处理的结果分别与这一对照逐点比较，并在通过本机HTTP服务按标签下载、\allowbreak{}用Indexer读取文件后，再次核对坐标、\allowbreak{}缺失值分布和海表温度。
 
-\subsection{ELEV与LAI的直接NetCDF分发效率评价}
-分发效率比较采用二维静态高程数据集\nolinkurl{ELEV_4X_1Y_V1}和三维8日尺度叶面积指数数据集\nolinkurl{LAI_MODIS_2X_8D_2020_V1}，代表不同规模和维度的内部压缩数据。每个标准NetCDF分别以原始\nolinkurl{.nc}文件和包含同一文件的\nolinkurl{tar.gz}归档分发，对照归档采用gzip级别6。直接分发的NetCDF与归档解包后的文件具有相同SHA-256，因此可在内容一致的条件下比较外层打包与解包所增加的时间和存储占用。
+\subsection{文件分发方式与首次读取时间}
+我们选取二维高程数据和三维8日叶面积指数（Leaf Area Index，LAI）数据，比较直接分发NetCDF文件和打包后分发两种方式。两个NetCDF文件均已采用4级zlib压缩，打包时再用6级gzip压缩为\nolinkurl{tar.gz}文件。解包后核对文件摘要，确保比较的是同一份数据。
 
-性能分析在Windows（环境A）和macOS（环境B）中采用回环HTTP服务。每个“数据\ensuremath{\times}分发形式”组合经过缓存预热后按随机顺序测量10次，记录传输字节数、打包与解包时间、从请求开始到首次读取NetCDF值的端到端时间，以及获取过程中的文件存储占用（下载文件与解包文件并存时的合计大小）。两个独立环境使用一致的脚本和输入文件，时间指标以中位数、四分位距和95\% Bootstrap置信区间表示。
+为减少公网带宽变化的影响，我们在Windows（环境A）和macOS（环境B）上分别通过本机HTTP服务传输文件。缓存预热后，按随机顺序对每种组合测量10次。首次读取用时从发出下载请求算起，至读出第一个数值为止，下载压缩包时包括解包时间。我们用Bootstrap法估计中位数的95\%置信区间，并以压缩包方式的中位数为基准计算用时缩短的百分比。同时记录传输量和本地文件占用的空间，后者在解包后按压缩包和NetCDF文件的大小之和计算。
 
-\subsection{多镜像获取与内容完整性}
-目录管理实验考察数据修订后能否按原标签获取对应文件，以及获取异常时能否保留已有有效文件、重复获取时能否保持内容一致。实验使用不同版本的Artifacts.yaml、多个NetCDF文件和两个镜像端点，在目录更新与重复调用后比较获取结果、文件摘要和缓存状态，并与小型参考目录的预设结果核对。目录首次建立、全库同步、历史整理和状态查询等操作及其文件状态记录见补充材料S2与S6。
+\subsection{目录更新与多镜像获取}
+以ERA5降水文件的单位修订为例，我们保持软件版本和数据标签不变，只更新数据库文件中的下载地址、\allowbreak{}字节数和SHA-256摘要。清空本地缓存后，连续两次按同一标签读取数据，核对首次下载的文件版本和再次读取时的本地文件复用情况（补充材料S2）。
 
-多镜像分析在两个独立环境中构建内容一致、访问状态可配置的镜像集合，通过延迟分数组织候选顺序，并以13类受控状态场景检验镜像回退、缓存复用、内容核验和正式文件状态。每类场景在各环境中重复5次，记录候选选择、获取结果和文件状态；另在中科大校内网分别从机构FTP与Zenodo公共存储获取文件，考察两类镜像的分发特点和内容一致性。完整场景矩阵列于补充材料S6。
+我们在Windows和macOS上分别设置了13种镜像访问和本地文件状态的组合，每种重复5次。通过预设镜像的响应时间、\allowbreak{}连接状态和返回内容，检查Collector尝试各地址的顺序、\allowbreak{}下载失败时原文件是否保留，以及临时文件是否清理（补充材料S6）。
 
-镜像访问实验选取4个同时具有FTP和Zenodo地址且已登记\nolinkurl{SIZE}与\nolinkurl{SHA256}字段的代表性标签，对各文件—镜像组合开展重复下载，记录候选顺序、传输时间、字节数和SHA-256。公共网络场景考察Zenodo的文件获取情况；中科大校内网场景比较FTP与Zenodo提供的同一文件，共形成24次完整性记录。实验数据与环境信息随可复现材料归档。
+我们还选取同时登记了机构FTP和Zenodo地址的4个数据集，分别在中国科学技术大学（以下简称中科大）校内网和两个校外网络中下载。每种条件下，每个数据集从每个受测镜像下载3次。只有文件大小和SHA-256摘要均与数据库记录一致，才计为下载成功。各次访问的超时时限和域名解析设置见补充材料S6。
 
-\subsection{统一读取与模式输入组织}
-模式输入案例考察标准网格数据经过陆面参数融合和气象驱动组织后，能否用于Emerald初始化。首先利用确定性参考数据核对字段名、\allowbreak{}形状、\allowbreak{}类型、\allowbreak{}时间索引和缺失值处理，再采用2020年第二套陆面参数集合，分别为US-NR1研究站点附近的植被格点和典型非植被格点生成输入，检查不同陆面状态下的参数组织。
+\subsection{多源数据的集合读取及其在Emerald模式中的应用}
+陆面模式的参数通常来自空间分辨率不同的多个数据集。我们选取2020年陆面参数集合\nolinkurl{gm2}，分别输入US-NR1站点（40.0329\ensuremath{{}^{\circ}}N、\allowbreak{}105.5464\ensuremath{{}^{\circ}}W）和撒哈拉地区一个格点（23\ensuremath{{}^{\circ}}N、\allowbreak{}13\ensuremath{{}^{\circ}}E）的经纬度，比较有无植被覆盖时的读取结果。以US-NR1为例，我们先按各数据集的分辨率，分别读取站点所在格点的高程、\allowbreak{}陆地掩膜和叶面积指数，再和一次性读取整个集合得到的结果比较。此外，我们还检查了随季节变化的参数在一年中各天的取值、\allowbreak{}土壤分层和植物功能型组成。
 
-叶片光学参数与Medlyn气孔导度模型参数分别按采用C3和C4光合途径的植物组织\cite{ref3,ref4}。C3参数按格点内对应植物功能型的比例归一化加权，C4参数从相应类型的参数表提取，以保留两类植物的参数差异。叶片羧化能力与电子传递能力的关联为光合参数组织提供依据\cite{ref5}。本研究采用GriddingMachine模式输入接口的固定比例参数化，根据25 \ensuremath{{}^{\circ}\mathrm{C}}下最大羧化速率\nolinkurl{VCMAX25}计算最大电子传递速率\nolinkurl{JMAX25}和细胞色素b6f复合体含量\nolinkurl{B6F}，换算关系、\allowbreak{}参数单位与实现出处见补充材料S1。输出包括位置、\allowbreak{}分辨率、\allowbreak{}年份、\allowbreak{}二氧化碳（CO\textsubscript{2}）、\allowbreak{}土壤水力性质、\allowbreak{}冠层结构、\allowbreak{}植物功能型组成、\allowbreak{}叶片生物物理和光合参数，同时检查字段是否完整以及缺失值标记\nolinkurl{NaN}的分布。经过上述处理，多源数据形成结构一致的格点级模式输入。
+整理逐日参数时，我们将叶绿素、\allowbreak{}叶面积指数和冠层聚集度的各期数值分别赋给相应日期，最大羧化速率则全年采用同一年值。计算叶片光学参数和Medlyn气孔导度模型参数时，C3植物按各功能型在C3植物中所占的比例加权，C4植物采用相应功能型的参数\cite{ref3,ref4}。最大电子传递速率依据叶片羧化能力估算\cite{ref5}，换算系数及单位见补充材料S1。
 
-真实气象案例使用同一年度的8类ERA5标准化数据\cite{ref6}：地表气压、\allowbreak{}降水、\allowbreak{}漫射与直射短波辐射、\allowbreak{}长波辐射、\allowbreak{}气温、\allowbreak{}水汽压亏缺和风速。八文件从中科大机构FTP获取，并逐文件记录SHA-256。US-NR1坐标（40.0329°N、\allowbreak{}105.5464°W）由规则索引映射到40.5°N、\allowbreak{}105.5°W格点；2020年为闰年，预期每个字段包含8784个逐小时值。实验同时核对8个\nolinkurl{data}变量的\texttt{lon\ensuremath{\times}lat\ensuremath{\times}ind}维度、\allowbreak{}360\ensuremath{\times}180\ensuremath{\times}8784形状及单位属性。模式输入组织层输出与底层NetCDF直接读取的同一格点序列逐点比较。
+气象驱动取自2020年ERA5集合\nolinkurl{wd1}\cite{ref6}，包括地表气压、\allowbreak{}降水、\allowbreak{}漫射和直射短波辐射、\allowbreak{}长波辐射、\allowbreak{}气温、\allowbreak{}水汽压亏缺和风速。8个文件的数组形状均为360\ensuremath{\times}180\ensuremath{\times}8784。US-NR1所在的1\ensuremath{{}^{\circ}}格点中心为40.5\ensuremath{{}^{\circ}}N、\allowbreak{}105.5\ensuremath{{}^{\circ}}W。为了核对集合读取的结果，我们还从这8个NetCDF文件中分别读出同一格点全年的数据，逐小时比较每个变量的取值。
 
-气象驱动时间轴以浮点年积日（fractional day of year，\nolinkurl{FDOY}）表示。按接口约定，以协调世界时（Coordinated Universal Time，UTC）年度序列的小时中点作为时间标记，并按经度除以15得到的小时偏移转换为地方平太阳时，与Emerald的太阳天顶角计算对应。经纬度调用采用输入位置的经度，数组索引调用采用格点中心经度；完整公式见补充材料S1。本案例按输入站点经度\ensuremath{-}105.5464°计算偏移并独立重建\nolinkurl{FDOY}，分别记录数据取样位置与时间计算位置。随后把真实陆面参数和真实气象驱动共同传入Emerald，检查初始化和60 s首步后的大气、\allowbreak{}土壤状态是否均为有限值。
+为核对模式计算太阳位置所用的时间轴，我们以协调世界时每小时的中点为准，按站点经度计算地方平太阳时和浮点年积日（FDOY），逐小时与集合接口的输出比较。随后，将陆面参数和气象驱动读入Emerald，检查初始化时的大气状态以及运行一个时间步（60 s）后的大气和土壤状态。
 
-\subsection{跨操作系统运行一致性与多语言下载评价}
-跨操作系统测试采用一致的项目依赖、参考数据和判据，比较核心流程的数据结构、逐点数值、文件摘要及接口状态。Windows和macOS本地环境开展生产、分发效率、镜像状态和模式接口测试，Windows、macOS和Linux持续集成环境运行非交互处理与确定性核心流程。各系统的测试项目及真实网络、US-NR1案例的运行环境见补充材料S5。
+\subsection{跨系统运行与多语言下载}
+我们在Windows、\allowbreak{}macOS和Linux上采用相同的软件依赖和参考数据，核对数据标准化、\allowbreak{}目录更新及数据读取的结果，并用同一组合成数据检验Emerald的输入接口。真实数据案例和网络访问的运行环境见补充材料S5和S6。
 
-多语言下载评价考察Matlab、Octave、Python、R、C和Fortran科研程序能否按相同约定获取数据。在相应语言运行环境中，通过文件URL和数据标签获取回环HTTP提供的确定性参考文件，并核对文件字节数、SHA-256与二进制内容；首选镜像不可用、文件大小或摘要不符的情形用于检验镜像回退、错误返回和已有文件保留。含空格与特殊字符的路径及不同工作目录用于检查参数传递和接口调用。各语言环境、调用示例与结果记录见补充材料S5。
+我们分别用Matlab、\allowbreak{}Octave、\allowbreak{}Python、\allowbreak{}R、\allowbreak{}C和Fortran按网址和数据标签从本机HTTP服务下载同一份文件，逐字节与参考文件比较，并核对文件大小和SHA-256摘要。此外，还检查了首个镜像无法访问时能否切换镜像，以及校验失败时能否保留原文件。
 
 \section{结果}
-按照表3所列评价设计，本节依次呈现标准化数据生产、直接NetCDF分发效率、多镜像获取、模式输入组织和跨操作系统运行一致性结果。
+标准化处理保留了各格点的数值和地理位置。对于已经压缩的NetCDF文件，直接分发虽略微增加了传输量，却缩短了从发出请求到首次读出数据的时间。
 
-\subsection{数据生产与标准化及OISST结果}
-\subsubsection{共享处理规范与质量控制结果}
-共享配置能够指导通用程序处理源数据在维度、\allowbreak{}坐标和数值上的差异。31组受控处理实例中，29组非交互实例在三系统持续集成中获得一致的数据结构和逐点数值，V01和V02的人工方向检查结果与预设一致。维度重排、\allowbreak{}坐标翻转、\allowbreak{}经度平移、\allowbreak{}数值转换及缺失值处理均得到相应参考结果。数据贡献案例经过配置生成、\allowbreak{}标准化、\allowbreak{}目录登记和下游读取后，所得数组仍与参考数组逐点一致，标准化结果在后续获取与读取过程中得到保持。
+\subsection{标准化前后的格点一致性}
+\subsubsection{受控转换与高程数据重复处理}
+29组非交互实例在3个操作系统上的处理结果均与预期一致。调整维度顺序、\allowbreak{}翻转坐标和平移经度后，各格点的取值仍与其地理位置一一对应。从两组空间分布图中也可辨别出南北方向反转的情形。研究人员更新本地数据库后，按标签下载并读取的数据也与发布前的参考数组逐点一致。
 
-ELEV在重复处理后保持原有数据值与坐标。1440\ensuremath{\times}720网格全域有效，有限值范围为\ensuremath{-}415.5\ensuremath{\sim}5 357.7002 m，统一读取结果与底层NetCDF的Float32数组逐点一致。按第3.1.1节的原值保持配置连续处理3次，各次输出的\nolinkurl{data/lon/lat}均与输入一致，文件SHA-256也彼此相同。这说明通用流程能够接收已有标准化数据，在未要求数值变换时保持其空间结构与数据值。
+ELEV的1440\ensuremath{\times}720个格点均有有效值，高程范围为\ensuremath{-}415.5\ensuremath{\sim}5 357.7002 m。连续3次处理均保留了原始坐标和高程值，3个输出文件的SHA-256相同。
 
-\subsubsection{OISST异构数据集标准化结果}
-OISST标准化结果的坐标、有效值掩膜和物理值均与独立参考逐点一致（图2）。输出为1440\ensuremath{\times}720规则网格，经度由\ensuremath{-}179.875°递增至179.875°，纬度由\ensuremath{-}89.875°递增至89.875°；691 150个有效格点和345 650个缺失格点与参考掩膜一致。海表温度范围为\ensuremath{-}1.80\ensuremath{\sim}32.39 \ensuremath{{}^{\circ}\mathrm{C}}，有效海洋格点的平均海表温度为14.013 \ensuremath{{}^{\circ}\mathrm{C}}，物理值最大绝对差为0。经度重排改变了数组中的位置顺序，但保留了各位置对应的温度与缺失状态。
+\subsubsection{OISST经度重排与温度核对}
+经度重排后，OISST网格从\ensuremath{-}179.875\ensuremath{{}^{\circ}}向东延伸至179.875\ensuremath{{}^{\circ}}，纬度从\ensuremath{-}89.875\ensuremath{{}^{\circ}}向北延伸至89.875\ensuremath{{}^{\circ}}（图2）。直接从源文件解码得到的691 150个有效格点和345 650个缺失格点，在标准化处理后仍分别对应原来的位置。有效格点的海表温度为\ensuremath{-}1.80\ensuremath{\sim}32.39 \ensuremath{{}^{\circ}\mathrm{C}}，与独立解码值的最大绝对差为0 \ensuremath{{}^{\circ}\mathrm{C}}。
 
-3次生成的OISST数据值、坐标和文件SHA-256保持一致。标准文件为997 006字节，经目录登记和回环HTTP获取后，字节数与SHA-256均与记录相符，统一读取结果也与独立参考逐点一致。这表明标准化后的数据在登记、下载和读取过程中保持不变，可由下游程序按同一标签重复获取和使用。
+3次生成的标准文件具有相同的SHA-256摘要。按标签重新下载并用Indexer读取后，坐标、\allowbreak{}缺失值分布和海表温度仍与独立解码结果逐点一致。
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.8\linewidth]{figures/Figure2.png}
-\caption*{\textbf{图2 OISST V2.1数据集标准化结果} （a）2022年2月25日全球海表温度标准化数据；（b）从四维源结构、存储值解码和经度重排到二维标准网格的转换路径；（c）坐标、有效值掩膜、物理值及重复生成摘要的独立参考核对。标准化数据为1440\ensuremath{\times}720规则网格，691 150个有效格点及345 650个缺失格点与独立参考掩膜逐点一致，物理值最大绝对差为0，3次生成的文件摘要相同。}
-\caption*{\textbf{Fig. 2 Standardization results for the OISST V2.1 dataset.} (a) Global standardized sea-surface temperature on 25 February 2022; (b) the transformation from the four-dimensional source layout through stored-value decoding and longitude reordering to the two-dimensional standard grid; and (c) independent-reference checks of coordinates, the finite-value mask, physical values, and repeated file digests. The 1440 \ensuremath{\times} 720 dataset contains 691,150 finite and 345,650 missing cells that match the independently decoded reference mask point by point, with a maximum absolute physical-value difference of zero and identical file digests across three runs.}
+\caption*{\textbf{图2 OISST V2.1海表温度标准化及独立核对} （a）2022年2月25日全球海表温度分布。（b）提取单例维度、\allowbreak{}解码温度和重排经度的过程。（c）与独立解码结果比较坐标、\allowbreak{}掩膜和温度，并比较3次输出文件的摘要。}
+\caption*{\textbf{Fig. 2 Standardization and independent verification of OISST V2.1 sea surface temperature.} (a) Global sea surface temperature on 25 February 2022. (b) Extraction of the single depth and time slices, temperature decoding and longitude reordering. (c) Comparison of coordinates, masks and temperatures with independently decoded values, and comparison of file digests across three runs.}
 \label{fig:2}
 \end{figure}
-\subsection{ELEV与LAI的直接NetCDF分发效率}
-按照第3.2节的相同输入和测量协议，环境A中直接NetCDF相对外层\nolinkurl{tar.gz}将ELEV和LAI的端到端中位时间分别由40.503和222.297 ms降至20.929和38.100 ms，降幅为48.3\%和82.9\%；环境B中的相应降幅分别为53.6\%和69.2\%（图3）。两个数据文件的传输字节分别增加6.43\%和2.16\%，文件存储占用分别减少约48\%和49\%。80次SHA-256摘要核验结果一致。
+\subsection{两种分发方式下的首次读取时间}
+缓存预热后，我们通过本机的HTTP服务分别下载高程和叶面积指数数据。在两个系统上，直接下载NetCDF文件都比下载压缩包更早读到第一个数值（图3）。环境A中，ELEV的中位时间由40.503 ms降至20.929 ms，LAI由222.297 ms降至38.100 ms，分别缩短48.3\%和82.9\%。环境B中，ELEV由8.212 ms降至3.808 ms，LAI由86.414 ms降至26.597 ms，分别缩短53.6\%和69.2\%。80次测量中，最终读取的NetCDF文件的SHA-256均与原文件一致。
 
-两文件均已采用NetCDF内部zlib压缩级别4，对照归档采用gzip级别6。在所测文件和缓存预热条件下，直接NetCDF以较小的传输字节增量减少了解包时间和文件存储占用，缩短了从请求到首次读取数据的路径。
+两种方式的用时差异主要来自解包。环境A和B中，LAI的解包时间中位数分别为186.2和66.4 ms，ELEV分别为21.5和4.3 ms。与直接传输NetCDF文件相比，外层压缩使ELEV和LAI的传输量分别减少6.43\%和2.16\%。与同时保留压缩包和解包后文件相比，直接分发两类数据所需的本地存储空间分别减少约48\%和49\%。
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.46\textheight,keepaspectratio]{figures/Figure3.png}
-\caption*{\textbf{图3 ELEV和LAI数据集采用直接NetCDF与外层tar.gz分发的端到端时间比较} （a）二维高程数据集ELEV；（b）三维叶面积指数数据集LAI。空心圆表示各组合的10次独立测量，柱高为缓存预热后端到端时间中位数，误差线为95\% Bootstrap置信区间；环境A（Windows）和环境B（macOS）采用相同输入文件与测量协议。柱上百分比表示直接NetCDF相对于外层\nolinkurl{tar.gz}归档的中位时间降幅。}
-\caption*{\textbf{Fig. 3 End-to-end distribution time for the ELEV and LAI datasets using direct NetCDF and external \nolinkurl{tar.gz} archives.} (a) The two-dimensional ELEV dataset; (b) the three-dimensional LAI dataset. Open circles show the 10 measurements for each combination, bars show median warm-cache end-to-end time, and error bars show 95\% bootstrap confidence intervals. Environment A (Windows) and environment B (macOS) used identical input files and measurement protocols. Percentages above the bars indicate the reduction in median time achieved by direct NetCDF relative to external \nolinkurl{tar.gz} archives.}
+\caption*{\textbf{图3 两种分发方式下从请求到首次读取的时间} （a）高程（ELEV）。（b）叶面积指数（LAI）。环境A和B分别为Windows和macOS。空心圆表示各组合的10次测量，柱高和误差线分别表示中位数及其95\% Bootstrap置信区间。百分比表示直接分发相对于外层归档的中位时间降幅。}
+\caption*{\textbf{Fig. 3 Time from request to first read for two distribution methods.} (a) Elevation (ELEV). (b) Leaf area index (LAI). Environments A and B used Windows and macOS, respectively. Open circles show the ten measurements per combination. Bars and error bars indicate the median and its 95\% bootstrap confidence interval. Percentages show the reduction in median time relative to delivery in a \nolinkurl{tar.gz} archive.}
 \label{fig:3}
 \end{figure}
-\subsection{目录管理与事务式多镜像分发}
-镜像切换和获取异常时，下载流程能够保留已有有效文件。13类受控状态场景在两个独立操作系统环境中各重复5次，镜像回退、\allowbreak{}缓存复用和内容核验结果均符合预设。首选镜像无法访问或未通过内容核验时，程序继续尝试后续镜像；下载失败时，已有正式文件的摘要保持不变。本地有效缓存由此可以继续使用。
+\subsection{目录修订与不同网络条件下的文件获取}
+ERA5降水文件的单位属性由\nolinkurl{mm}改为\nolinkurl{m}后，服务器保留了原文件，目录中原有的标签\nolinkurl{PPT_ERA5_1X_1H_2020_V1}则指向以\nolinkurl{V1_R1.nc}结尾的修订文件。更新本地目录后，使用原有程序和标签即可下载修订文件，其字节数和SHA-256均与新目录的记录相符。再次读取时，程序直接使用本地已有的文件，无需重复下载。
 
-公共网络场景中，两个独立环境分别对4个Zenodo标签重复获取3次，共24次下载均与登记字节数和SHA-256一致。下载时间随文件规模呈梯度变化，公共镜像能够向本地科研程序提供内容可核验的数据文件。
+在两个系统的130次受控测试中，Collector均按预设条件选择镜像或复用本地文件。首个镜像无法访问时，程序能从可用的备用镜像获取文件。若所有镜像均无法提供符合记录的文件，原有文件的SHA-256摘要保持不变。
 
-中科大校内网场景中，4个数据集分别从FTP和Zenodo重复获取3次，两类镜像各形成12次下载，共24次结果。两类镜像提供的同一数据集均与目录登记的字节数和SHA-256一致，说明机构镜像与公共镜像能够提供内容一致的分发副本。延迟辅助排序与本组实际传输顺序一致；分数据集传输时间与网络记录列于补充材料。
+在中科大校内，4个数据集通过机构FTP和Zenodo下载共24次，文件大小和SHA-256摘要均与数据库记录一致。以4.21 MB的\nolinkurl{CH_20X_1Y_V1}文件为例，两个镜像的下载时间中位数分别为0.244和14.092 s。
 
-在ERA5降水单位属性由\nolinkurl{mm}修订为\nolinkurl{m}的案例中，独立目录将原逻辑标签\nolinkurl{PPT_ERA5_1X_1H_2020_V1}指向\nolinkurl{V1_R1.nc}，记录修订后的字节数与SHA-256，同时分别保留原V1和R1文件。首次调用获取修订文件并通过完整性核验，后续调用则复用本地缓存。科研程序因此可沿用原标签访问修订数据，而各次试验实际使用的文件可由目录版本与摘要追溯。单位修订依据及模式换算见第4.4节。
+在两个校外网络中，机构FTP连接均超时。Windows环境下，Zenodo的超时时限从20 s延长到300 s后，12次下载中成功的次数由3次增至12次。macOS环境下，默认设置无法解析Zenodo域名，指定解析地址并将超时时限从60 s延长到240 s后，12次下载均通过校验（补充材料S6）。
 
-\subsection{统一读取与模式输入组织}
-不同空间分辨率和时间尺度的14类陆面数据经统一组织，形成2020年US-NR1格点的34个模式字段，包含366日季节序列、4个土壤层和17个植物功能型。站点索引映射至40.5°N、105.5°W，高程、陆地掩膜与叶面积指数的读取结果一致。撒哈拉案例被识别为非植被格点，并按相应陆面状态组织参数，说明同一数据集合能够根据格点状态提供植被与非植被条件下的模式输入。各输入文件的大小、来源摘要和SHA-256均通过核验。
+\subsection{陆面参数和气象驱动的集合读取结果}
+输入US-NR1站点的经纬度后，程序从14类陆面数据中读取并整理出34个字段，包括覆盖全年366日的季节参数以及4个土壤层和17个植物功能型的相关信息。其中，高程、\allowbreak{}陆地掩膜和叶面积指数与分别读取各数据集的结果一致。撒哈拉格点的陆地掩膜虽然为1，叶面积指数却是缺失值。因此，程序把它作为非植被格点处理，没有返回植被参数字典。
 
-8类ERA5气象变量经统一读取，形成US-NR1格点2020年连续的年度逐小时序列。各源变量均为360\ensuremath{\times}180\ensuremath{\times}8784的经度、纬度和逐小时数组，并带有单位属性；站点的每类变量均得到8784个逐小时值，有限值比例为100\%，与底层NetCDF读取结果的最大绝对差为0。地方平太阳时偏移为\ensuremath{-}7.0364 h，浮点年积日严格递增且与独立公式逐点一致。时间轴和8类气象变量共9个字段经Emerald接口适配后，组成16个模式驱动字段，完成从格点年度序列到模式所需变量的转换。逐文件大小与字段信息见补充材料S1。
+US-NR1所在格点的8个ERA5气象变量各有8784个逐小时值，全年无缺失。与分别读取各文件的结果相比，8个变量的最大绝对差均为0。按站点经度计算，地方平太阳时相对协调世界时的偏移为\ensuremath{-}7.0364 h，集合返回的FDOY与独立计算结果逐小时一致。8个气象变量和时间轴经模式接口整理后，形成Emerald所需的16个驱动字段。
 
-依据ERA5逐小时总降水的变量定义\cite{ref8}，降水输入表示每小时累计的米制水层，标准NetCDF单位属性据此修订为\nolinkurl{m}，数据值保持不变。US-NR1年度累计降水为0.496409 m，即496.409 mm，用于核对数值尺度与量纲。Emerald按水层厚度、水密度、水的摩尔质量及3600 s累计时段换算为摩尔通量，使数据单位与模式输入一致。完成参数组织、时间轴构建和量纲换算后，将真实陆面参数与气象驱动共同用于Emerald初始化和60 s首步计算，大气与土壤关键状态均保持有限值。该年度案例表明，多源标准网格数据能够按明确的空间、时间与单位关系形成可用的模式输入。
+该格点2020年累计降水量为0.496409 m，即496.409 mm。依据ERA5逐小时累计降水的定义\cite{ref8}，本次修订只更正了单位属性，修订前后8784个逐小时值均保持不变。将降水量换算为模式所需的摩尔通量后，Emerald完成了初始化和首个时间步（60 s）的计算，所检查的大气和土壤状态变量均为有限值。
 
-\subsection{跨操作系统运行一致性与多语言下载结果}
-跨操作系统运行中，GriddingMachine和GriddingMachineDatasets的确定性核心流程得到一致的数据结构、逐点数值和文件摘要，Emerald合成输入接口的状态均符合预设结果。不同系统能够沿用同一数据约定完成标准化、获取和模式输入组织，为科研程序在不同运行环境中使用这些数据提供支持；各系统测试项目与结果见补充材料S5。
+\subsection{跨系统与跨语言的一致性}
+Windows、\allowbreak{}macOS和Linux均通过了配置检查、\allowbreak{}标准化处理、\allowbreak{}目录管理和读取测试。用同一组合成数据驱动Emerald模式时，3个系统上初始化和第一个时间步结束时的模式状态也都符合预期（补充材料S5）。
 
-Matlab、Octave、Python、R、C和Fortran接口通过URL或数据标签获取的文件均与参考内容一致。按标签下载时，首选镜像不可用后能够继续尝试其余镜像；文件大小或摘要不符时，接口返回错误并保留已有文件。这些结果表明，不同语言的科研程序可以共用数据目录和核验规则，自动获取标准化网格数据，无需分别编写下载与内容核验程序。
+6种语言按网址或标签下载的文件均与参考文件逐字节一致。按标签下载时，若首个镜像无法访问，程序可从备用镜像获取同一文件。当文件大小或SHA-256摘要与记录不符时，各接口均报告错误并保留原文件。
 
 \section{讨论}
-\subsection{相对v0.2版的更新与科研用途}
-v0.2版GriddingMachine通过统一网格、变量和标签提供多源数据访问\cite{ref2}，本研究进一步关注数据持续更新中的重复维护。31组处理实例与OISST结果表明，源数据在维度、坐标和数值上的差异可由配置描述，并由通用程序处理；ELEV重复处理结果则表明，已有标准化数据经过同一流程后仍可保持原值。将处理规则与数据文件一同维护，使新增或更新数据能够复用已有转换程序。镜像调整或文件修订后，可单独更新目录中的分发信息，模式程序继续按标签访问数据。
+\subsection{数据独立更新与历史试验复现}
+在v0.2中，下载地址随软件包一起发布\cite{ref2}。如果数据迁移到另一台服务器，即使文件内容没有变化，使用者也需要更新软件包。将数据库文件独立维护后，数据提供方只需修改相应的地址，研究人员更新本地目录后仍可沿用原来的程序。
 
-数据库需要持续更新，既有试验也需要能够复现。ERA5降水修订案例说明，更新目录即可使已有标签指向修订文件；保存各次试验使用的目录、文件摘要、处理配置和代码版本，则能确定当时使用的数据及其转换过程。标签便于程序持续调用，归档记录保留具体试验的输入，两者共同支持数据更新和试验复现。
+同一标签也可以指向修订后的文件。以ERA5降水数据为例，保留标签使原有程序能直接获取修订版，但仅凭标签已无法区分修订前后的文件。为复现以往的试验，研究人员可将所用的数据标签、\allowbreak{}当时的数据库文件和文件摘要与模式代码及参数一并保存。这样既能查到当时的下载地址，也能核对重新获取的文件是否与原文件一致。
 
-\subsection{分发效率与科学数据质量}
-ELEV和LAI已经使用NetCDF内部压缩，外层归档带来的额外压缩收益较小，却增加了解包时间，以及归档文件与NetCDF文件同时保存时的存储占用。两个环境中的对照结果表明，直接NetCDF分发仅增加少量传输字节，即可缩短端到端时间并减少获取过程中的存储需求。对于一个标签对应一个文件的数据库，下载完成后即可读取，省去了科研调用前的解包操作。
+\subsection{数据获取时间与文件完整性}
+外层压缩减少了传输量，但只有传输时节省的时间超过解包用时，研究人员才能更早读到数据。以环境B中的LAI为例，直接传输NetCDF文件和传输压缩包的用时中位数分别为24.4和16.8 ms，而解包用时的中位数为66.4 ms。因此，在本机传输条件下，直接分发更快。公网带宽较低时，减小传输量带来的时间收益也会随之增加。
 
-数据质量检查关注维度、坐标、物理值、单位和缺失值处理是否符合约定，下载完整性核验则确认收到的文件是否与目录记录一致。OISST的独立解码比较和ERA5降水单位修订体现了数值与量纲检查的作用，受控镜像场景和真实网络下载记录则支持对获取内容的核验。两类检查结合后，既能追溯数据如何从源文件转换而来，也能确认科研程序实际读取了哪个文件。
+机构FTP在中科大校内访问较快，校外连接超时时，Zenodo也为研究人员提供了获取同一文件的途径。文件大小和摘要可以用来核对不同镜像提供的文件是否一致。文件中变量的物理含义则需要对照源数据判断。例如，ERA5降水文件的数值虽未改变，若沿用修订前的单位，换算得到的降水通量就会有误。
 
-\subsection{从标准网格数据到模式输入}
-US-NR1案例表明，统一文件格式之后的关键工作是建立变量之间的空间、时间和物理联系。不同分辨率的陆面数据按各自网格提取目标位置的参数，季节参数与ERA5逐时气象按共同年度组织，再由模式适配完成字段和量纲转换。降水等累计量还需结合单位和累计时段换算为模式所需通量，使数据的物理含义与模式计算相衔接。将这些关系纳入统一的数据组织方法，能够减少各模式单独整理参数和气象输入的工作。
+\subsection{多源数据在陆面模式中的应用}
+即使针对同一个站点，陆面参数和气象驱动所代表的空间范围也可能不同。以US-NR1为例，集合读取按站点经纬度分别选取各数据集中的相应格点。其中，气象驱动取自分辨率为1\ensuremath{{}^{\circ}}的ERA5数据，而计算地方平太阳时采用的是站点本身的经度。这样既保留了原有气象数据的空间分辨率，又可以按站点位置计算太阳高度角。在将模拟结果与站点观测资料进行比较时，仍需考虑格点平均状况与站点局地条件的差异。
 
-其他站点和年份可沿用上述读取与数据组织方法；接入不同模式时，可按其空间、时间和变量约定调整配置与适配接口。Julia接口用于组织模式输入，非Julia接口用于在已有科研程序中自动获取文件，研究人员可根据所用语言和计算任务选择调用方式。
+即使使用同一份气象数据，不同模式所需的单位和时间尺度也可能不同。以ERA5逐小时降水为例，数据文件给出一小时内的累计水层厚度，Emerald需要的是单位时间、\allowbreak{}单位面积上的降水摩尔量。将这一步换算放在模式接口中，其他模式就可以按各自的要求使用同一份数据。本例验证了全年驱动数据的读取及模式初始化和首步计算。评价水、\allowbreak{}碳通量的季节变化还需将连续模拟结果与站点观测资料比较。
 
-\subsection{与相关数据基础设施的关系及扩展方向}
-Google Earth Engine提供云端遥感数据访问与计算\cite{ref1}，GriddingMachine则将共享数据按统一约定保存为可在本地使用的文件，并提供标签下载和格点读取。地球系统数据立方体强调多变量时空数据的联合组织与分析\cite{ref9}；本文的集合读取面向模式所需参数与气象序列的组合。OISST案例展示源数据标准化，US-NR1案例展示参数与气象序列的集合读取及模式适配。Julia实现便于在科研程序中组合这些处理和读取方法\cite{ref10}。
+\subsection{与地学数据平台的衔接}
+Google Earth Engine支持在云端访问和计算遥感数据\cite{ref1}，地球系统数据立方体为多变量时空联合分析提供了统一的数据组织方式\cite{ref9}。在本地运行地球系统模式时，研究人员还需将不同来源的数据整理为模式所需的参数和驱动。GriddingMachine将这些常用的读取和组合方法写成可复用的Julia函数\cite{ref10}，使研究人员能在模式程序中按年份和位置直接调用。
 
-数据清单与访问软件分别维护，是这些功能能够持续使用的基础。国内地球系统科学数据共享研究强调规范分类和目录建设\cite{ref11}；Pooch和STAC分别提供科研文件获取工具与地理空间目录描述规范\cite{ref12,ref13}。GriddingMachine在数据标签对应的条目中记录文件位置与内容信息，并将目录单独归档，使新增数据、\allowbreak{}调整镜像和修订文件不必伴随软件发布。科研程序继续按标签访问，试验所用的目录版本和文件摘要则保留具体输入的记录。
+地学数据共享依赖统一的分类和目录描述\cite{ref11}。Pooch提供科研文件的获取与缓存工具\cite{ref12}，STAC为时空资产提供标准化的目录描述\cite{ref13}。对于陆面模式，同一站点所需的土壤、\allowbreak{}植被和气象数据往往分散在不同文件中。GriddingMachine通过数据标签将文件与集合中的变量对应起来，使研究人员更换站点或年份时，仍能沿用同一套格点选取和时间序列整理方法。
 
-持续更新还需要保存数据出处、\allowbreak{}处理配置和软件版本，以便识别所用方法并追溯处理结果\cite{ref14,ref15}。在此基础上，后续可继续完善公共镜像、\allowbreak{}扩展数据源配置及模式所需集合，使研究人员沿用已有读取方式开展新的数据分析和模式试验。
+保存数据来源、\allowbreak{}处理方法及相应的软件版本，便于其他团队了解数据的生成过程\cite{ref14,ref15}。以OISST为例，只要源文件的结构和变量约定不变，处理新一期数据时就可以沿用已有的经度重排和有效范围检查方法。今后可进一步共享不同数据源的处理配置，并根据不同模式的输入要求扩充数据集合。
+
+通量站的气象观测和通量资料经质量控制和缺测填补后，可用于陆面模式的驱动和评价\cite{ref16}。已有研究还整理了站点周围的土壤和植被属性\cite{ref17}。以US-NR1为例，研究人员可以按站点经纬度提取网格数据，再结合站点资料判断所在格点的植被类型和叶面积指数能否代表观测区的实际状况。
 
 \section{结论}
-本文针对多源网格数据在转换、\allowbreak{}分发和模式接入中需要重复整理与维护的问题，更新了v0.2版GriddingMachine。新版通过共享配置记录源数据处理规则，利用独立目录维护标签、\allowbreak{}分发地址和文件完整性信息，并通过集合读取将多源数据组织为陆面参数与气象驱动。数据处理和读取由软件承担，数据库文件与标准化数据文件单独发布和维护，使新增或修订数据不必伴随软件版本更新。同时完善Matlab、\allowbreak{}Octave、\allowbreak{}Python和R对新版数据的自动下载支持，新增C和Fortran支持，使不同编程环境能够通过URL或数据标签获取标准化文件。
+新版GriddingMachine（v0.5）将数据库文件和数据文件与软件分开维护。数据提供方可以通过YAML配置沿用同一套程序处理同类数据。新增数据或修订文件时，只要数据符合原有的读取约定，研究人员更新本地数据库文件后即可继续使用原来的程序。
 
-受控实例和真实数据案例表明，标准化结果的坐标与物理值均与独立参考一致。直接NetCDF分发减少了解包时间和文件存储占用，缩短了获取至首次读取的时间。FTP—Zenodo镜像所提供的文件与目录登记的摘要一致，数据修订后仍可沿用原标签获取。陆面参数与ERA5逐时数据经组合形成US-NR1模式输入，并完成Emerald初始化和60 s首步计算。
+OISST经度重排后，海表温度和缺失值分布与独立解码结果逐点一致。对于已压缩的高程和叶面积指数数据，我们在Windows和macOS上预热缓存后，通过本机HTTP服务比较了两种分发方式。与下载压缩包相比，直接下载NetCDF文件将首次读取用时的中位数缩短了48.3\%\ensuremath{\sim}82.9\%。除Julia外，Matlab、\allowbreak{}Octave、\allowbreak{}Python、\allowbreak{}R、\allowbreak{}C和Fortran也支持按数据标签自动下载文件。
 
-更新后的GriddingMachine使研究人员能够复用已整理的数据及其处理规则，减少不同地球系统模式重复整理和维护数据的工作，为全球网格数据库的持续更新和模式试验提供一致的数据基础。后续将继续扩展数据覆盖范围、完善公共镜像登记，并适配更多模式接口。
+在US-NR1站点，集合读取将14类陆面数据整理为34个参数字段，8类ERA5气象驱动的全年逐小时值与分别读取各文件的结果一致。利用这些输入，Emerald完成了初始化和首个时间步的计算。研究人员可将格点选取和时间序列整理等共用步骤交给集合接口，再根据各自模式的要求调整字段和单位。
 
 \section*{数据和代码可用性声明}
-GriddingMachine.jl源代码公开于\url{https://github.com/CliMA/GriddingMachine.jl}，数据生产代码公开于\url{https://github.com/jhOo1/GriddingMachineDatasets}，Emerald模式接口环境公开于\url{https://github.com/jhOo1/Emerald-paper}，论文补充材料、实验协议、脚本和结果公开于\url{https://github.com/jhOo1/GriddingMachine_Reaserach}。研究所用代码版本、多语言下载入口及验证记录、数据修订信息和实验结果索引见补充材料S8，精确提交与稿件冻结信息由\texttt{论文/投稿版本锁定.toml}统一记录。永久归档与DOI信息随最终归档版本同步发布。
+GriddingMachine的访问软件（\url{https://github.com/CliMA/GriddingMachine.jl}）、\allowbreak{}数据处理程序（\url{https://github.com/jhOo1/GriddingMachineDatasets}）及Emerald接口环境（\url{https://github.com/jhOo1/Emerald-paper}）分别维护。实验脚本、\allowbreak{}参考数据说明和结果记录见研究材料仓库（\url{https://github.com/jhOo1/GriddingMachine_Reaserach}）。补充材料S1、\allowbreak{}S6和S7分别列出模式输入、\allowbreak{}镜像访问及数据修订记录，S8列出各项验证对应的代码版本和文件位置。
 
 \section*{作者贡献}
 姜皓：概念设计、方法设计、软件、数据整理、初稿撰写。陶善飞：论文审阅与修改。王玉杰：概念设计、软件、数据整理、研究指导、项目管理、论文审阅与修改。
+
+\section*{生成式人工智能使用声明}
+在稿件撰写过程中，作者使用OpenAI Codex辅助核对程序实现与文中描述，查阅相关文献，整理表格，并起草和润色部分文字。作者对稿件内容负责。
 
 \begingroup\singlespacing\begin{thebibliography}{99}\small\setlength{\itemsep}{5pt}
 \bibitem{ref1}GORELICK N, HANCHER M, DIXON M, et al. Google Earth Engine: Planetary-scale geospatial analysis for everyone[J]. Remote Sensing of Environment, 2017, 202: 18-27. DOI: 10.1016/j.rse.2017.06.031.
@@ -538,6 +543,8 @@ GriddingMachine.jl源代码公开于\url{https://github.com/CliMA/GriddingMachin
 \bibitem{ref13}OPEN GEOSPATIAL CONSORTIUM. SpatioTemporal Asset Catalog (STAC) Community Standard, Version 1.1.0[S/OL]. OGC 25-004, 2025 [2026-09-26]. \url{https://www.ogc.org/standards/stac/}.
 \bibitem{ref14}SMITH A M, KATZ D S, NIEMEYER K E, et al. Software citation principles[J]. PeerJ Computer Science, 2016, 2: e86. DOI: 10.7717/peerj-cs.86.
 \bibitem{ref15}LIN D, CRABTREE J, DILLO I, et al. The TRUST Principles for digital repositories[J]. Scientific Data, 2020, 7: 144. DOI: 10.1038/s41597-020-0486-7.
+\bibitem{ref16}UKKOLA A M, ABRAMOWITZ G, DE KAUWE M G. A flux tower dataset tailored for land model evaluation[J]. Earth System Science Data, 2022, 14: 449-461. DOI: 10.5194/essd-14-449-2022.
+\bibitem{ref17}SHI J, YUAN H, LIN W, et al. A flux tower site attribute dataset intended for land surface modeling[J]. Earth System Science Data, 2025, 17: 117-134. DOI: 10.5194/essd-17-117-2025.
 \end{thebibliography}\endgroup
 \end{CJK}
 \end{document}
