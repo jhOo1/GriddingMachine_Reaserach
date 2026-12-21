@@ -155,16 +155,24 @@ process_dataset!("dataset.yml")
 
 
 \subsection{数据与数据库文件共享}
-GriddingMachine的标准化数据以单个NetCDF文件作为共享单元，每个文件分配一个唯一的数据标识，文件名与数据标签对应。2022版GriddingMachine（v0.2）将NetCDF文件经外层tar.gz压缩后分发，使用前需要解压；新版GriddingMachine（v0.5）直接分发NetCDF文件，使下载后的文件可以直接用于读取，减少了数据处理、数据获取与使用之间的处理步骤。
+GriddingMachine的标准化数据以单个NetCDF文件作为共享单元，每个文件分配一个唯一的数据标识（文件标识规则详见表N），文件名与数据标签对应。2022版GriddingMachine（v0.2）将NetCDF文件经外层tar.gz压缩后分发，使用前需要解压；新版GriddingMachine（v0.5）直接分发NetCDF文件，使下载后的文件可以直接用于读取，减少了数据处理、数据获取与使用之间的处理步骤。
 
-文件通过超文本传输协议（HTTP/HTTPS）或文件传输协议（File Transfer Protocol，FTP）地址提供下载，同一数据标签可登记多个镜像。我们将标准化后的文件放到Zenodo和ScienceDB等科研数据平台上共享（HTTP/HTTPS），同时在内网FTP服务器上保存一份镜像。通过这种方式，使用的数据就不必只靠某一台机构服务器来提供，研究人员也能从不同地址下载同一份文件。实际应用中，GriddingMachine的Collector模块会根据服务器的ping值自动从最快的服务器上下载。
+文件通过超文本传输协议（HTTP/HTTPS）或文件传输协议（File Transfer Protocol，FTP）地址提供下载，同一数据标签可登记多个镜像。我们将标准化后的文件上传到Zenodo和ScienceDB等科研数据平台上共享（HTTP/HTTPS），同时在内网FTP服务器上保存一份镜像。通过这种方式，使用的数据就不必只靠某一台机构服务器来提供，研究人员也能从不同地址下载同一份文件。实际应用中，GriddingMachine的Collector模块会根据服务器的ping值自动从最快的服务器上下载。
 
-文件的下载地址和完整性信息由数据库文件统一记录。分发位置调整时，数据提供方可更新相应记录，科研程序继续通过标签获取数据。
+将文件上传至Zenodo、ScienceDB或者其他服务器上之后，对于每个待分享的数据，我们便有了以下信息：数据标识、下载地址以及SHA哈希值。除此之外，我们还需要定义文件在本地的保存位置，以方便系统地管理。以上四条信息是数据库文件的基础组成（如下所示为数据库文件的一个数据信息）。
+
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=5pt]
+# One download address from the existing LAI catalog entry.
+LAI_MODIS_2X_8D_2020_V1:
+  PATH: "public/v0"
+  SIZE: 13936426
+  SHA256: "fda32f694a38d9d3c5244cd5bd739825c7441c918d91e56442a553ab4fa5d0df"
+  URL:
+    - "https://zenodo.org/records/17732092/files/LAI_MODIS_2X_8D_2020_V1.nc"
+\end{Verbatim}
 
 
-\subsection{数据库文件}
-
-数据库文件被用来记录数据标签、文件位置等信息。我们将原来放在软件包内的\texttt{Artifacts.toml}改为单独维护的\texttt{Artifacts.yaml}。在后续新增数据或调整下载地址时，只需更新数据库文件，不用同时发布新版软件。文件采用YAML文本格式，我们会在Zenodo上保存它的不同版本。研究人员也可以保留试验时使用的数据库文件，方便日后查看当时用了哪些数据，以及这些数据的下载地址。
+数据库文件（\texttt{Artifacts.yaml}）被用来记录数据标签、文件位置等信息。我们将原来放在软件包内的\texttt{Artifacts.toml}改为单独维护的\texttt{Artifacts.yaml}。在后续新增数据或调整下载地址时，只需更新数据库文件，不用同时发布新版软件。文件采用YAML文本格式，我们会在Zenodo上保存它的不同版本。研究人员也可以保留试验时使用的数据库文件，方便日后查看当时用了哪些数据，以及这些数据的下载地址。
 
 数据库文件以数据标签为索引，每条记录包含数据文件的本地存储路径（\texttt{PATH}）和一个或多个下载地址（\texttt{URL}）。登记数据时，还可以将标准NetCDF文件的字节数（\texttt{SIZE}）和SHA-256摘要（\texttt{SHA256}）写入数据库文件。Collector下载文件时，按记录中已有的校验信息核对文件大小或摘要。启用严格校验时，两项信息都须齐全且与下载的文件一致。各字段的登记情况见补充材料S7.2。
 

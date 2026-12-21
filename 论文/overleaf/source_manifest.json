@@ -1,18 +1,19 @@
 {
   "source": "GriddingMachine论文初稿_v0.3.md",
-  "sha256": "1711747aa46ecb343010575e24ccdf34c46525ef8c4a6022aab785304f4dbc58",
+  "sha256": "ae169e93cf4e08594aca7d8dfaa7eecd3dc756c1d5f7f6587490e4cfe8cf71a9",
   "tables": 3,
   "figures": 3,
   "references": 17,
   "overleaf_project": "https://www.overleaf.com/project/6ad187c7099334b21a9823a4",
   "template_sha256": "f667f6886db409c64cfe05dba70f41b3ffbb7de26fe202d838924cb80b1dec92",
-  "main_tex_sha256": "21190698274ff9944125083ddb11fd0fe516c518edb5137326ab9dfa97b7b7a8",
+  "main_tex_sha256": "f89da566890d6aaedd1f89d235bddfdb6fbc7bb4acbd34f4a32f5b4587d09a9e",
   "source_authority": "Overleaf",
   "snapshot_date": "2026-12-16",
   "figure1_sha256": "902842814ed374e043fe6ddbc066d6cfd4dff8e57fc2eea60ceef9907e4b0f31",
   "figure3_sha256": "606cfc2bfc0729e475d15268edcb50907c115bd4c2dd2251798a560c0d3d1fe5",
   "figure2_sha256": "a48844cfeb7ebef7415c65510804960b9dfcd40dced62113544c2bbe000db458",
   "revision_date": "2026-12-16",
-  "snapshot_time": "2026-12-16T14:23:09+08:00",
-  "word_sha256": "6cbf1f62423c680005a0b6c0954fdd01f5160323055944a757fb7f42ac4bab83"
+  "snapshot_time": "2026-12-16T16:28:00+08:00",
+  "word_sha256": "33fea3173afc30d64b690ced4d1b24b260019d00566c2a2a5fb475ba9cc43122",
+  "overleaf_version": 2236
 }
