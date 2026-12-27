@@ -1,11 +1,19 @@
-# GriddingMachine LaTeX 稿件
+# GriddingMachine 论文
 
-[原 Overleaf 项目](https://www.overleaf.com/project/6ad187c7099334b21a9823a4)保留评论和修订记录。请在原项目中开启审阅模式，按段或按句核对修改。本地压缩包供离线备份及独立编译使用，不包含在线评论或修订历史，请勿用它覆盖原项目。
+《面向地球系统模式的全球网格数据库：GriddingMachine框架更新与应用》
 
-主文件为 main.tex，使用 pdfLaTeX 编译，沿用原项目的 chinese.cls 和 CJK 中文字体。参考文献使用 thebibliography 环境，无需另行运行 BibTeX。
+主稿对应 [Overleaf 原项目](https://www.overleaf.com/project/6ad187c7099334b21a9823a4) 第 2328 版（北京时间 2026 年 12 月 24 日 19:34）。主文件、引用的子文件和 4 张配图均取自该版本。批注和修订历史保留在原项目中，离线包仅供备份和编译。后续请在原项目中逐处修改，保留原有批注。
 
-稿件署名为姜皓、陶善飞、王玉杰，含中英文摘要、3 张图、3 个表和 17 条参考文献。2026-12-14 核对第二章及示例，补充讨论、第一作者信息及人工智能使用声明。源文件清单按 LF 换行计算摘要。
+## 离线编译
 
-2026-12-16 14:23（北京时间）同步王玉杰老师的 Overleaf 修改。main.tex 与当次下载的项目主文件逐字节一致。Word 和 Markdown 为对应的阅读稿。后续处理批注时，先在稿外整理材料，保留老师的原文。离线包仅保留正文实际引用的 3 张图，避免同名图片在 Windows 下发生大小写冲突。
+在本目录运行 latexmk -pdf main.tex，或使用 pdfLaTeX 编译至交叉引用稳定。模板使用 chinese.cls 和 CJK 中文字体，参考文献由 thebibliography 环境排版。此次编译得到 36 页，正文包含 4 张图、4 张表及 17 条参考文献。
 
-2026-12-21 核对并同步王玉杰老师 2026-12-16 16:28 的 Overleaf 第 2236 版。main.tex 与在线导出的源文件逐字节一致。阅读稿小节编号随正文自动顺延，保留表N、重复示例及原图注，待作者核对。
+- 图 1 为 gm-framework.pdf。矢量图标许可见 gm-icons-license.txt。
+- 图 2 由 gm-visual.tex 引用 gm-interface.pdf。表 2 由 gm-tags.tex 排版。
+- 图 3 和图 4 分别使用 figures/Figure2.png 和 figures/Figure3.png。离线包只包含正文引用的图片，以免旧图片在 Windows 上因大小写相同而覆盖新版。
+
+## 本地阅读稿
+
+论文目录中，GriddingMachine论文初稿_v0.3.md 和 GriddingMachine论文初稿_v0.3_语言优化版.docx 沿用原文件名，内容对应第 2328 版。GriddingMachine_逐句修订稿.pdf 由本版主稿编译。
+
+补充材料单独维护。GriddingMachine论文补充材料.docx 由同名 Markdown 稿生成。source_manifest.json 分别记录在线主稿、阅读稿和本地补充材料的 SHA-256 校验值，文本统一按 LF 换行计算。

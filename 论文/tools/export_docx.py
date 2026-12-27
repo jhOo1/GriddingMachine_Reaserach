@@ -1,6 +1,6 @@
 """Export the manuscript Markdown to a review-oriented DOCX.
 
-The Markdown file remains the source of truth.  This exporter intentionally
+The Markdown reading copy follows the Overleaf manuscript.  This exporter intentionally
 implements only the structures used by the manuscript: headings, paragraphs,
 pipe tables, the architecture figure, and simple inline emphasis/code.
 """
@@ -145,8 +145,13 @@ def set_cell_bottom_border(cell, size: int = 6, color: str = "6B7280") -> None:
 def table_widths(column_count: int, table_index: int) -> list[float]:
     """Allocate width to the comparison, specification, and experiment columns separately."""
     # Keep total width at 15.6 cm and match the proportions of the LaTeX tables.
-    # The specification table now precedes the version comparison; retain each table's existing proportions.
-    widths = {1: [3.12, 12.48], 2: [2.65, 5.62, 7.33], 3: [2.81, 7.18, 5.61]}[table_index]
+    # The dataset tag table follows the NetCDF conventions in the manuscript.
+    widths = {
+        1: [3.12, 12.48],
+        2: [2.96, 2.50, 10.14],
+        3: [2.65, 5.62, 7.33],
+        4: [2.81, 7.18, 5.61],
+    }[table_index]
     assert len(widths) == column_count
     return widths
 
@@ -301,10 +306,9 @@ def export() -> None:
                 paragraph.paragraph_format.keep_with_next = True
                 # Keep the expanded architecture drawing at its natural height instead of
                 # multiplying its inline image line by the manuscript's prose spacing.
-                if "图1_" in image_path.name:
-                    paragraph.paragraph_format.line_spacing = 1.0
+                paragraph.paragraph_format.line_spacing = 1.0
                 # Leave room for the bilingual architecture caption.
-                figure_width = 14.5 if "图1_" in image_path.name else 15.0
+                figure_width = 14.5 if image_path.name in {"gm-interface.png", "Figure2.png"} else 15.0
                 paragraph.add_run().add_picture(str(image_path), width=Cm(figure_width))
             i += 1
             continue
@@ -349,7 +353,7 @@ def export() -> None:
             line = line[2:]
         add_inline(paragraph, line)
         # Match the supplied centered author, affiliation and correspondence block.
-        if line.startswith(("**姜皓**", "**Hao JIANG**", "**A Global", "^1 ", "^2 ", r"\* 通讯作者", r"\* Corresponding author")):
+        if line.startswith(("**姜皓**", "**Hao JIANG**", "**A Global", "^1 ", "^2 ", "第一作者：", "First author:", r"\* 通讯作者", r"\* Corresponding author")):
             paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
             paragraph.paragraph_format.first_line_indent = Cm(0)
             paragraph.paragraph_format.space_after = Pt(4)

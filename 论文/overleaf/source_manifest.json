@@ -1,19 +1,45 @@
 {
   "source": "GriddingMachine论文初稿_v0.3.md",
-  "sha256": "ae169e93cf4e08594aca7d8dfaa7eecd3dc756c1d5f7f6587490e4cfe8cf71a9",
-  "tables": 3,
-  "figures": 3,
+  "sha256": "8e9e56f4348b4eeab57b4bcb669c327ee49c04c1e85f43b1a42c1d0d77b4a5b9",
+  "tables": 4,
+  "figures": 4,
   "references": 17,
   "overleaf_project": "https://www.overleaf.com/project/6ad187c7099334b21a9823a4",
   "template_sha256": "f667f6886db409c64cfe05dba70f41b3ffbb7de26fe202d838924cb80b1dec92",
-  "main_tex_sha256": "f89da566890d6aaedd1f89d235bddfdb6fbc7bb4acbd34f4a32f5b4587d09a9e",
+  "main_tex_sha256": "59c9eb6e1765fcffdbbfe7c545f852fdd9d2a60534237e21f3970fe433298534",
   "source_authority": "Overleaf",
-  "snapshot_date": "2026-12-16",
-  "figure1_sha256": "902842814ed374e043fe6ddbc066d6cfd4dff8e57fc2eea60ceef9907e4b0f31",
-  "figure3_sha256": "606cfc2bfc0729e475d15268edcb50907c115bd4c2dd2251798a560c0d3d1fe5",
-  "figure2_sha256": "a48844cfeb7ebef7415c65510804960b9dfcd40dced62113544c2bbe000db458",
-  "revision_date": "2026-12-16",
-  "snapshot_time": "2026-12-16T16:28:00+08:00",
-  "word_sha256": "33fea3173afc30d64b690ced4d1b24b260019d00566c2a2a5fb475ba9cc43122",
-  "overleaf_version": 2236
+  "snapshot_date": "2026-12-24",
+  "revision_date": "2026-12-24",
+  "snapshot_time": "2026-12-24T19:34:00+08:00",
+  "overleaf_version": 2328,
+  "word_sha256": "1223199ef928e52b813c7aa07b58f4fad36e856a662e04cc9e35e261c81d606e",
+  "pdf_sha256": "7bb8cabbfa4ba03988739b08714cebaeadaf4facd13bc8e69a147587a05e6d97",
+  "pdf_pages": 36,
+  "figure1_sha256": "d5152f0cf605d47e52c84dc74e794da3135959ef6853caf06c93aeb8256881e7",
+  "figure2_sha256": "25ba84d8bf3c6b7bf7842df160b7ee9093e731e348f72a44e040220f55334fc1",
+  "figure3_sha256": "a48844cfeb7ebef7415c65510804960b9dfcd40dced62113544c2bbe000db458",
+  "figure4_sha256": "606cfc2bfc0729e475d15268edcb50907c115bd4c2dd2251798a560c0d3d1fe5",
+  "overleaf_inputs_sha256": {
+    "main.tex": "59c9eb6e1765fcffdbbfe7c545f852fdd9d2a60534237e21f3970fe433298534",
+    "chinese.cls": "f667f6886db409c64cfe05dba70f41b3ffbb7de26fe202d838924cb80b1dec92",
+    ".latexmkrc": "19c3b683934480a656050862dc380b75f2f85fd121071edb25866d5f2bd25052",
+    "gm-visual.tex": "341f7e4ecf2ed84b3821a7e3b3561cb70923665939bbcf6a9a490552da3231f7",
+    "gm-tags.tex": "63e9a0d11c2ae5aeb738b5f429ac010e16e1426e3f64bd3c4cddc22472d1f704",
+    "gm-icons-license.txt": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+    "gm-framework.pdf": "d5152f0cf605d47e52c84dc74e794da3135959ef6853caf06c93aeb8256881e7",
+    "gm-interface.pdf": "25ba84d8bf3c6b7bf7842df160b7ee9093e731e348f72a44e040220f55334fc1",
+    "figures/Figure2.png": "a48844cfeb7ebef7415c65510804960b9dfcd40dced62113544c2bbe000db458",
+    "figures/Figure3.png": "606cfc2bfc0729e475d15268edcb50907c115bd4c2dd2251798a560c0d3d1fe5"
+  },
+  "reading_copies_sha256": {
+    "GriddingMachine论文初稿_v0.3.md": "8e9e56f4348b4eeab57b4bcb669c327ee49c04c1e85f43b1a42c1d0d77b4a5b9",
+    "GriddingMachine论文初稿_v0.3_语言优化版.docx": "1223199ef928e52b813c7aa07b58f4fad36e856a662e04cc9e35e261c81d606e",
+    "GriddingMachine_逐句修订稿.pdf": "7bb8cabbfa4ba03988739b08714cebaeadaf4facd13bc8e69a147587a05e6d97",
+    "figures/gm-framework.png": "60542e0f579840436dece2238c0436b37cb5089d4bfa6dace2e98c046474937a",
+    "figures/gm-interface.png": "775512167491c922f068b529a1a0d975320066d72410f7787cab3fa76d0d872f"
+  },
+  "local_supplement_sha256": {
+    "GriddingMachine论文补充材料.md": "fb8460ad1f2b9c39cbbdd9a870d933cedf02eff76daa2152511d1de3ba680792",
+    "GriddingMachine论文补充材料.docx": "b74ef1b8253dd614b4dd9bf2cb47e68d1e9d6281ce0be89d46b2de223383169c"
+  }
 }

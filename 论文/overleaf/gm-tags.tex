@@ -1,0 +1,27 @@
+\begin{table}[!htbp]
+\centering
+\caption{GriddingMachine数据标识的组成及含义}
+\caption*{\textbf{Table 2.} Components of a GriddingMachine dataset tag}
+\label{tab:tags}
+\begingroup\singlespacing\small
+\renewcommand{\arraystretch}{1.17}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{0.19\linewidth}p{0.16\linewidth}p{\dimexpr0.65\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{组成} & \textbf{示例} & \textbf{含义} \\
+\midrule
+数据类别 & \texttt{LAI} & 叶面积指数（Leaf Area Index）\\
+数据来源 & \texttt{MODIS} & 中分辨率成像光谱仪（Moderate Resolution Imaging Spectroradiometer）数据产品 \\
+空间分辨率 & \texttt{2X} & 经度和纬度方向上每度各划分为2个格点，即$0.5^{\circ}\times0.5^{\circ}$ \\
+时间分辨率 & \texttt{8D} & 每8日一期 \\
+年份 & \texttt{2020} & 数据对应的年份 \\
+版本号 & \texttt{V1} & 第1版数据 \\
+修订号 & \texttt{R1} & 在原版本基础上的第1次修订 \\
+\bottomrule
+\end{tabular}\par
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+注：示例标签为\texttt{LAI\_MODIS\_2X\_8D\_2020\_V1}。数据来源和年份按需列出。若文件经过修订，可在文件名的版本号后加上\texttt{\_R1}等修订标识。
+\end{minipage}
+\endgroup
+\end{table}
